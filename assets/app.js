@@ -188,12 +188,6 @@ function printOrder(){
     pages.push(`<article class="paper">${head}${listTable(items.slice(start,start+30))}</article>`);
    }
   }
-  if(plan.boards.length>1){
-   const items=grouped(g);
-   for(let start=0;start<items.length;start+=30){
-    pages.push(`<article class="paper">${printHead(label(g),'ZESTAWIENIE FORMATEK')}${listTable(items.slice(start,start+30))}<p>Cięcia rozliczeniowe: ${plan.total}</p></article>`);
-   }
-  }
  });
  if(pages.length){if(!state.receipt){
  const summary=new Map();printPlans.forEach((p,i)=>{if(!p.boards.length)return;const g=state.groups[i],key=JSON.stringify([g.m,g.color,g.thickness]),a=summary.get(key)||{type:materials[g.m].label+(g.m==='osb'&&g.thickness?' '+g.thickness+' mm':''),color:g.color||'—',boards:0,parts:0};a.boards+=p.boards.length;a.parts+=p.boards.reduce((n,b)=>n+b.parts.length,0);summary.set(key,a)});
