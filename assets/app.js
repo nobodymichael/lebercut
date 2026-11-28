@@ -253,3 +253,5 @@ let replaceFirst=false;function openMaterialPicker(first=false){replaceFirst=fir
 
 function mergeAll(){let changed=false;for(const g of state.groups){const seen=new Map(),out=[];for(const p of g.rows){if(!valid(p)){out.push(p);continue}const k=JSON.stringify([p.l,p.w,p.edges,p.grain,p.done]);const old=seen.get(k);if(old&&old.q+p.q<=1000){old.q+=p.q;changed=true}else{seen.set(k,p);out.push(p)}}g.rows=out}if(changed){rows();tabs();save()}}
 $('archive-search').oninput=archiveRender;$('reveal').onclick=()=>{const d=$('optimizing');d.showModal();requestAnimationFrame(()=>requestAnimationFrame(()=>{try{d.close();revealPlan()}catch(e){if(d.open)d.close();alert('Błąd optymalizacji: '+e.message)}}))};
+
+$('reset-floating').onclick=()=>$('reset-confirm').showModal();$('reset-no').onclick=()=>$('reset-confirm').close();$('reset-yes').onclick=()=>{$('reset-confirm').close();state=fresh();past=[];future=[];plans=[];activeBoard=0;render();mode('layout');openMaterialPicker(true)};
