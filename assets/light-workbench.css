@@ -61,3 +61,67 @@
  body[data-app=lebercut] #results .sheet-list{display:flex;flex-wrap:wrap;max-height:none}
  body[data-app=lebercut] #results .sheet-list details{width:100%}
 }
+
+/* Compact desktop entry workspace; light contrast and controls. */
+@media screen{
+ body[data-app=lebercut] .paper-system{background:#fff!important}
+ body[data-app=lebercut] .paper-header.nobody-header{border-radius:0}
+ body[data-app=lebercut] .top .brand img.bench-emblem{display:none!important}
+ body[data-app=lebercut] .top .brand .lc-wordmark{display:inline!important;color:#172331!important;font-size:23px;font-weight:850;font-style:italic;letter-spacing:-.06em;line-height:1}
+ body[data-app=lebercut] .top .brand .lc-wordmark span{display:inline!important;color:#2768c7!important}
+ body[data-app=lebercut] .top .lc-home{display:none;text-decoration:none;font-size:27px;font-weight:850;letter-spacing:-.12em;padding-right:10px;border-right:1px solid #d8dfe7}
+ body[data-app=lebercut] .top .lc-tools{display:none}
+ body[data-app=lebercut] #saved{color:#64748b!important;font-size:11px}
+ body[data-app=lebercut] #settings .pro-fit summary{color:#172331!important;font-size:13px;font-weight:750}
+ body[data-app=lebercut] #settings .pro-fit{background:#edf4fc!important;border:1px solid #cbdcf1!important;padding:12px;border-radius:10px;margin-top:12px}
+ body[data-app=lebercut] #settings .pro-fit label{color:#46566a!important}
+ body[data-app=lebercut] #settings .pro-fit p{color:#2768c7!important}
+ body[data-app=lebercut] :is(#settings .material-buttons button.selected,#settings .decor-buttons button.selected,#settings .thickness-buttons button[aria-pressed=true],#tabs .tab.selected,.modebar button.active){background:#e2edfc!important;color:#154e9e!important;border:1px solid #397bdf!important;box-shadow:inset 0 0 0 1px #397bdf30!important}
+ body[data-app=lebercut] #layout .entry-table .row-id[aria-pressed=true]{background:#e3f3e8!important;color:#166534!important;border-color:#76b98c!important}
+ body[data-app=lebercut] #layout .entry-table .remove{color:#a42635!important}
+ body[data-app=lebercut] #layout :is(.entry-table input,.entry-table button):focus-visible{outline:2px solid #2768c7;outline-offset:1px}
+ body[data-app=lebercut] .nb-lit{background-image:radial-gradient(280px circle at var(--nb-light-x) var(--nb-light-y),#2768c70b,transparent 72%)!important;box-shadow:none!important}
+}
+@media screen and (min-width:1001px) and (pointer:fine) and (min-height:540px){
+ html:has(body[data-app=lebercut]:not(:has(#layout[hidden]))):not(.mobile-equal-only){overflow:hidden}
+ html:not(.mobile-equal-only) body[data-app=lebercut]:has(#layout:not([hidden])){height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+ html:not(.mobile-equal-only) body[data-app=lebercut] .paper-system{display:none}
+ html:not(.mobile-equal-only) body[data-app=lebercut] .top{display:flex;flex:none;min-height:46px;padding:7px 22px;gap:12px;border-bottom:1px solid #d8dfe7!important}
+ html:not(.mobile-equal-only) body[data-app=lebercut] .top .lc-home,html:not(.mobile-equal-only) body[data-app=lebercut] .top .lc-tools{display:inline-flex;align-items:center}
+ html:not(.mobile-equal-only) body[data-app=lebercut] .top .actions :is(button,.button){min-height:32px;padding:5px 11px;font-size:12px;border-radius:8px}
+ html:not(.mobile-equal-only) body[data-app=lebercut] .modebar{flex:none;padding:5px 22px;gap:8px;border-radius:0!important;border-bottom:1px solid #d8dfe7!important}
+ html:not(.mobile-equal-only) body[data-app=lebercut] .modebar button{padding:7px 11px;min-height:32px;border-radius:8px!important;font-size:13px}
+ html:not(.mobile-equal-only) body[data-app=lebercut]:has(#layout:not([hidden])) main{flex:1 1 0;min-height:0;display:flex;flex-direction:column;padding:12px 0 10px;width:min(1440px,calc(100% - 44px));max-width:none;overflow:hidden}
+ html:not(.mobile-equal-only) body[data-app=lebercut] #layout:not([hidden]){display:flex;flex-direction:column;flex:1 1 0;min-height:0;padding:0!important;margin:0}
+ html:not(.mobile-equal-only) body[data-app=lebercut] #layout #tabs{flex:none;gap:6px;margin:0 0 10px;max-height:90px;overflow:auto}
+ html:not(.mobile-equal-only) body[data-app=lebercut] #layout #tabs button{padding:7px 11px;font-size:13px;min-height:32px;border-radius:9px}
+ html:not(.mobile-equal-only) body[data-app=lebercut] #layout .workgrid{flex:1 1 0;min-height:0;display:grid;grid-template-columns:minmax(255px,.75fr) minmax(0,2fr);grid-template-rows:minmax(0,1fr) auto;align-items:stretch;gap:10px;padding:0!important}
+ html:not(.mobile-equal-only) body[data-app=lebercut] #layout .workgrid>aside{grid-column:1;grid-row:1;align-self:start;max-height:100%;overflow:auto;padding:14px;border:1px solid #d8dfe7!important}
+ html:not(.mobile-equal-only) body[data-app=lebercut] #layout .workgrid>.entry{grid-column:2;grid-row:1;display:flex;flex-direction:column;min-height:0;max-height:100%;overflow:hidden;padding:14px;border:1px solid #d8dfe7!important}
+ html:not(.mobile-equal-only) body[data-app=lebercut] #layout .sectionhead{flex:none;gap:8px;margin:0 0 10px}
+ html:not(.mobile-equal-only) body[data-app=lebercut] #layout .sectionhead h1{font-size:23px;margin:0}
+ html:not(.mobile-equal-only) body[data-app=lebercut] #layout .sectionhead h2{font-size:17px}
+ html:not(.mobile-equal-only) body[data-app=lebercut] #layout #add-row{min-height:34px;padding:6px 12px;border-radius:8px;font-size:13px}
+ html:not(.mobile-equal-only) body[data-app=lebercut] #layout .table-scroll{flex:1 1 auto;min-height:0;max-height:none;overflow:auto}
+ html:not(.mobile-equal-only) body[data-app=lebercut] #layout .entry-table{min-width:530px;table-layout:fixed}
+ html:not(.mobile-equal-only) body[data-app=lebercut] #layout .entry-table :is(td,th){padding:4px 5px}
+ html:not(.mobile-equal-only) body[data-app=lebercut] #layout .entry-table th{position:sticky;top:0;z-index:1;font-size:12px;height:30px}
+ html:not(.mobile-equal-only) body[data-app=lebercut] #layout .entry-table :is(td,th):first-child{width:53px}
+ html:not(.mobile-equal-only) body[data-app=lebercut] #layout .entry-table :is(td,th):nth-child(4){width:11%}
+ html:not(.mobile-equal-only) body[data-app=lebercut] #layout .entry-table :is(td,th):nth-child(5){width:20%}
+ html:not(.mobile-equal-only) body[data-app=lebercut] #layout .entry-table :is(td,th):last-child{width:112px;white-space:nowrap}
+ html:not(.mobile-equal-only) body[data-app=lebercut] #layout .entry-table input{height:34px;min-height:34px;min-width:0;padding:5px 8px;border-radius:7px;font-size:14px}
+ html:not(.mobile-equal-only) body[data-app=lebercut] #layout .entry-table button{width:29px;height:30px;min-width:0;min-height:0;padding:0;margin:0 2px 0 0;border-radius:7px;font-size:14px}
+ html:not(.mobile-equal-only) body[data-app=lebercut] #layout .row-tools{flex:none;margin:7px 0 0}
+ html:not(.mobile-equal-only) body[data-app=lebercut] #layout .row-tools button{min-height:30px;border-radius:8px;font-size:12px}
+ html:not(.mobile-equal-only) body[data-app=lebercut] #layout .batch{flex:none;margin:6px 0 0;padding:7px 9px;border-radius:8px}
+ html:not(.mobile-equal-only) body[data-app=lebercut] #layout .batch[open]{max-height:32dvh;overflow:auto}
+ html:not(.mobile-equal-only) body[data-app=lebercut] #layout .batch summary{min-height:0;font-size:12px}
+ html:not(.mobile-equal-only) body[data-app=lebercut] #layout :is(#reset-floating,#reveal){position:static;grid-row:2;min-height:40px;height:auto;width:auto;margin:0;align-self:center;box-shadow:none!important;border-radius:10px;padding:8px 18px;font-size:14px;z-index:auto}
+ html:not(.mobile-equal-only) body[data-app=lebercut] #layout #reset-floating{grid-column:1;justify-self:start}
+ html:not(.mobile-equal-only) body[data-app=lebercut] #layout #reveal{grid-column:2;justify-self:end}
+ html:not(.mobile-equal-only) body[data-app=lebercut] #settings .material-buttons button{font-size:12px;padding:7px 9px;border-radius:8px}
+ html:not(.mobile-equal-only) body[data-app=lebercut] #settings .decor-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html:not(.mobile-equal-only) body[data-app=lebercut] #settings .decor-buttons button{padding:5px 7px;min-height:34px;border-radius:8px;font-size:12px}
+ html:not(.mobile-equal-only) body[data-app=lebercut] #settings [data-color] i{width:27px;height:20px}
+}
