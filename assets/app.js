@@ -133,7 +133,7 @@ function partDiagram(o,g,scale,print){
 
  const size=Math.max(2,Math.min(24,w/(horizontal.length*.65+2),h*.30));const verticalSize=Math.max(2,Math.min(24,h/(vertical.length*.65+2),w*.20));
  const centerSize=Math.min(32,w*.44/(letter.length*.65),h*.44);
- const fill=o.p.done?'#bfdac7':'#e2ecd9';const edges=o.rot?[o.p.edges[3],o.p.edges[0],o.p.edges[1],o.p.edges[2]]:o.p.edges;const edgePaths=[`M0 0H${w}`,`M${w} 0V${h}`,`M0 ${h}H${w}`,`M0 0V${h}`];const outline=edges.map((v,i)=>v?`<path d="${edgePaths[i]}" stroke="#2364b3" stroke-width="3.5"/>`:'').join('');
+ const fill=o.p.done?'#BED6F2':'#DCEBFA';const edges=o.rot?[o.p.edges[3],o.p.edges[0],o.p.edges[1],o.p.edges[2]]:o.p.edges;const edgePaths=[`M0 0H${w}`,`M${w} 0V${h}`,`M0 ${h}H${w}`,`M0 0V${h}`];const outline=edges.map((v,i)=>v?`<path d="${edgePaths[i]}" stroke="#2364b3" stroke-width="3.5"/>`:'').join('');
  return `<g transform="translate(${o.x*scale} ${o.y*scale})" data-letter="${letter}" data-part="${esc(o.p.id)}" text-anchor="middle" fill="#15202b">
   <title>${letter} · ${horizontal} × ${vertical} mm</title>
   <rect width="${w}" height="${h}" fill="${fill}" stroke="#333" stroke-width="1.3"/>${outline}
@@ -150,7 +150,7 @@ function diagram(b,g,print=false){
  for(const o of b.parts){s+=partDiagram(o,g,scale,print);if(!print&&proGrain&&o.p.grain!=='any'){const w=o.w*scale,h=o.h*scale,x=o.x*scale,y=o.y*scale;if(w>24&&h>30){const ay=y+h*.76,ax=x+w*.2,ex=x+w*.8,d=Math.min(8,w*.08,h*.08);s+=`<path pointer-events="none" d="M${ax} ${ay}H${ex}m-${d} -${d*.6}l${d} ${d*.6}l-${d} ${d*.6}" stroke="#397BDF" stroke-width="1.5" fill="none"/>`}}}
  return s+'</svg>';
 }
-function miniDiagram(b){return `<svg class="sheet-mini" viewBox="-3 -3 ${b.w+6} ${b.h+6}" aria-hidden="true"><rect width="${b.w}" height="${b.h}" fill="#e9edf0" stroke="#75808a" stroke-width="5"/>${b.parts.map(o=>`<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" fill="#dce8d4" stroke="#63745d" stroke-width="7"/>`).join('')}</svg>`}
+function miniDiagram(b){return `<svg class="sheet-mini" viewBox="-3 -3 ${b.w+6} ${b.h+6}" aria-hidden="true"><rect width="${b.w}" height="${b.h}" fill="#e9edf0" stroke="#75808a" stroke-width="5"/>${b.parts.map(o=>`<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" fill="#DCEBFA" stroke="#58799C" stroke-width="7"/>`).join('')}</svg>`}
 const grainNote=g=>g.rows.some(p=>valid(p)&&p.grain!=='any')?'<div class="grain-note">⟶ Kierunek słojów płyty (poziomo)</div>':'';
 function calculate(){return state.groups.map(g=>{try{const r=optimize(g.rows,boardFor(g),g.kerf,g.criterion,g.technology);const incomplete=g.rows.filter(p=>(p.l!==0||p.w!==0)&&!valid(p));if(incomplete.length)r.error=`Niepełne lub nieprawidłowe dane: ${incomplete.length} wierszy.`;else if(g.maxSheets&&r.boards.length>g.maxSheets)r.error=`Potrzeba ${r.boards.length} arkuszy; dostępnych tylko ${g.maxSheets}.`;return r}catch(e){return {boards:[],unplaced:[],total:0,placed:0,error:e.message}}})}
 let activeBoard=0;

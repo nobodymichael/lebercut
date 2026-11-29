@@ -163,7 +163,7 @@
  body[data-app=lebercut] #results .lc-plan-title b{color:#172331}
  body[data-app=lebercut] #results .lc-plan .board-svg{display:block;width:100%;height:0;min-height:0;max-height:none!important;flex:1 1 0;background:#fff}
  body[data-app=lebercut] #results .lc-plan-caption{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 14px;flex:none;font-size:10px;color:#586579}
- body[data-app=lebercut] #results .lc-plan-caption .swatch.part{background:#e2ecd9}
+ body[data-app=lebercut] #results .lc-plan-caption .swatch.part{background:#DCEBFA}
  body[data-app=lebercut] #results .preview-header{padding:5px 12px}
  body[data-app=lebercut] #results .preview-footer{padding:5px 12px;gap:6px}
 }
