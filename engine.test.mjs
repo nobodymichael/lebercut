@@ -100,3 +100,24 @@ test('brzegowanie i rzaz: nominał, pole robocze i rzeczywista szczelina',()=>{
  assert(Math.abs(items[1].x-items[0].x-items[0].w-3.2)<1e-6);
  assert.equal(optimize([p(100,100,2,'length')],{w:203,h:100},3.2,'workshop').boards.length,2);
 });
+
+test('bazowanie góra/lewo: dwa pozostałe brzegi wymagają docięcia pełnej formatki',()=>{
+ const stock=boardDimensions({m:'furniture'});assert.equal(stock.afterInitial[0],2780);assert.equal(stock.afterInitial[1],2050);
+ const b={w:100,h:100,trim:20},rows=[p(100,100,1,'length')];
+ const far=optimize(rows,b,3.2,'workshop','auto',{vertical:'far',horizontal:'far'});
+ const near=optimize(rows,b,3.2,'workshop','auto',{vertical:'near',horizontal:'near'});
+ assert.equal(far.placed,1);assert.equal(far.handling.trimCuts,2);assert.equal(far.handling.reloads,1);
+ assert.equal(near.handling.reloads,0);assert.equal(near.handling.estimatedCuts,2);
+});
+test('bazowanie góra/lewo: odpad pochłania rezerwę prawej i dolnej krawędzi',()=>{
+ const rows=[p(40,40,1,'length')],stock={w:100,h:100,trim:20};
+ const plan=optimize(rows,stock,3.2,'cuts');assert.equal(plan.placed,1);assert.equal(plan.handling.trimCuts,0);
+});
+test('WORKSHOP z etapowym brzegowaniem zachowuje geometrię i wynik modelu',()=>{
+ const rows=[p(1599,123,1,'length'),p(1500,223,4,'length'),p(200,233,1,'length'),p(600,402,1,'length')],stock=boardDimensions({m:'furniture'});
+ for(const profile of [{vertical:'far',horizontal:'far'},{vertical:'near',horizontal:'far'},{vertical:'far',horizontal:'near'},{vertical:'near',horizontal:'near'}]){
+ const a=optimize(rows,stock,3.2,'workshop','auto',profile),b=optimize(rows,stock,3.2,'cuts','auto',profile);
+ assert.equal(a.placed,7);assert.equal(a.boards.length,1);assert(a.handling.reloads<=b.handling.reloads);
+ for(const board of a.boards){const check=estimateHandling(board,3.2,{...profile,deferredTrim:stock.trim});assert.equal(check.reloads,board.handling.reloads);assert.equal(check.trimCuts,board.handling.trimCuts);assert(Math.abs(check.reloadArea-board.handling.reloadArea)<1e-5);for(const o of board.parts){assert(o.x>=0&&o.y>=0&&o.x+o.w<=stock.w+1e-6&&o.y+o.h<=stock.h+1e-6);assert(orientations(o.p).some(v=>v.w===o.w&&v.h===o.h))}}
+ }
+});

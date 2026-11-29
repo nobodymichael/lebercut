@@ -1,6 +1,6 @@
 export const materials={furniture:{label:'Płyta meblowa',w:2760,h:2030,nominal:[2800,2070],colors:['Biała','Sonoma','Wenge','Popiel','Craft złoty','Dąb Grandson']},osb:{label:'OSB',w:2500,h:1250,nominal:[2500,1250],colors:['']},hdf:{label:'HDF',w:2800,h:2070,nominal:[2800,2070],colors:['Surowa','Biała']}};
 // trim is the total strip removed at each edge, including the trim cut's kerf.
-export function boardDimensions(g){const m=materials[g.m],w=g.stockW??m.nominal[0],h=g.stockH??m.nominal[1],trim=g.trim??(g.m==='furniture'?20:0);return {w:w-2*trim,h:h-2*trim,nominal:[w,h],trim}}
+export function boardDimensions(g){const m=materials[g.m],w=g.stockW??m.nominal[0],h=g.stockH??m.nominal[1],trim=g.trim??(g.m==='furniture'?20:0);return {w:w-2*trim,h:h-2*trim,nominal:[w,h],afterInitial:[w-trim,h-trim],trim}}
 export const grainDefault=(m,c)=>m==='furniture'&&!['Biała','Popiel'].includes(c)?'long':'any';
 export const edgeCode=p=>{const horizontal=Number(!!p.edges[0])+Number(!!p.edges[2]),vertical=Number(!!p.edges[1])+Number(!!p.edges[3]);const [d,k]=p.l>=p.w?[horizontal,vertical]:[vertical,horizontal];return (d?d+'D':'')+(k?k+'K':'')||'—'};
 export const edgeLength=p=>p.l*(Number(!!p.edges[0])+Number(!!p.edges[2]))+p.w*(Number(!!p.edges[1])+Number(!!p.edges[3]));
@@ -105,6 +105,55 @@ function cuttingTree(b,k){
  }
  return {root,leaves:open};
 }
+
+// Initial datum edges are top/left only; right/bottom reserve is still attached.
+// Evaluate subtree ordering with attached edge reserve. Waste absorbs reserve;
+// a finished part touching the reserve needs a final trim.
+function deferredHandling(root,leaves,b,k,profile,rearrange){
+ const t=profile.deferredTrim,kept=axis=>profile[axis]==='near'?'near':'far';
+ const eq=(r,o)=>['x','y','w','h'].every(key=>Math.abs(r[key]-o[key])<=1e-6);
+ for(const leaf of leaves)leaf.isPart=b.parts.some(o=>eq(leaf,o));
+ const mem=new WeakMap(),need=(n,dx,dy)=>!!n&&(!!n.axis||n.isPart&&(dx>eps||dy>eps));
+ const empty=()=>({reloads:0,reloadArea:0,trimCuts:0,length:0});
+ const add=(a,b)=>({reloads:a.reloads+b.reloads,reloadArea:a.reloadArea+b.reloadArea,trimCuts:a.trimCuts+b.trimCuts,length:a.length+b.length});
+ const score=x=>[x.reloads,x.reloadArea,x.trimCuts,x.length];
+ function solve(n,dx,dy){
+  if(!n)return empty();
+  const key=Number(dx>eps)*2+Number(dy>eps);
+  let cache=mem.get(n);if(!cache){cache=new Map();mem.set(n,cache)}if(cache.has(key))return cache.get(key);
+  let best;
+  if(!n.axis){
+   best=empty();
+   if(n.isPart){
+    const axes=[...(dx>eps?['vertical']:[]),...(dy>eps?['horizontal']:[])];
+    if(axes.length===2){
+     const choices=axes.map(axis=>({reloads:kept(axis)==='far'?1:0,reloadArea:kept(axis)==='far'?(axis==='vertical'?n.w*(n.h+dy):(n.w+dx)*n.h):0,trimCuts:2,length:axis==='vertical'?n.h+dy+n.w:n.w+dx+n.h}));
+     best=choices.sort((a,b)=>compare(score(a),score(b)))[0];
+    }else if(axes.length===1){best.trimCuts=1;best.length=axes[0]==='vertical'?n.h:n.w}
+   }
+  }else{
+   const v=n.axis==='vertical';
+   for(const swapped of rearrange&&n.far?[false,true]:[false]){
+    const near=swapped?n.far:n.near,far=swapped?n.near:n.far;
+    const nx=v?0:dx,ny=v?dy:0,fx=dx,fy=dy;
+    const a=solve(near,nx,ny),c=solve(far,fx,fy),res=add(a,c);
+    res.length+=v?n.h+dy:n.w+dx;
+    if(far||(v?dx:dy)>eps){
+     const removed=kept(n.axis)==='far'?near:far,rx=kept(n.axis)==='far'?nx:fx,ry=kept(n.axis)==='far'?ny:fy;
+     if(need(removed,rx,ry)){res.reloads++;res.reloadArea+=(removed.w+rx)*(removed.h+ry)}
+    }
+    const candidate={...res,swapped};
+    if(!best||compare(score(candidate),score(best))<0)best=candidate;
+   }
+  }
+  cache.set(key,best);return best;
+ }
+ const result=solve(root,t,t);
+ function apply(n,dx,dy){if(!n?.axis)return;const x=solve(n,dx,dy),v=n.axis==='vertical';if(x.swapped)[n.near,n.far]=[n.far,n.near];apply(n.near,v?0:dx,v?dy:0);apply(n.far,dx,dy)}
+ if(rearrange)apply(root,t,t);
+ return {reloads:result.reloads,reloadArea:result.reloadArea,trimCuts:result.trimCuts,estimatedLength:result.length,estimatedCuts:b.sequence.length+result.trimCuts};
+}
+
 function handlingTree(b,k,profile={},rearrange=false,materialize=false){
  const {root,leaves}=cuttingTree(b,k),kept=axis=>profile[axis]==='near'?'near':'far';
  let reloads=0,reloadArea=0;
@@ -124,8 +173,7 @@ function handlingTree(b,k,profile={},rearrange=false,materialize=false){
   }
   choose(n.near);choose(n.far);
  }
- choose(root);
- const handling={reloads,reloadArea};
+ const handling=profile.deferredTrim>eps?deferredHandling(root,leaves,b,k,profile,rearrange):(choose(root),{reloads,reloadArea,trimCuts:0,estimatedLength:b.sequence.reduce((s,c)=>s+c.length,0),estimatedCuts:b.sequence.length});
  if(!materialize)return handling;
  const eq=(r,o)=>['x','y','w','h'].every(key=>Math.abs(r[key]-o[key])<=1e-6);
  for(const leaf of leaves){
@@ -153,9 +201,9 @@ function handlingTree(b,k,profile={},rearrange=false,materialize=false){
  return {...b,parts,free,sequence,cuts:sequence.length,handling};
 }
 export function estimateHandling(board,k=3.2,profile={}){return handlingTree(board,k,profile)}
-function handlingTotal(boards,k,profile,rearrange=false){return boards.reduce((s,b)=>{const h=handlingTree(b,k,profile,rearrange);s.reloads+=h.reloads;s.reloadArea+=h.reloadArea;return s},{reloads:0,reloadArea:0})}
+function handlingTotal(boards,k,profile,rearrange=false){return boards.reduce((s,b)=>{const h=handlingTree(b,k,profile,rearrange);s.reloads+=h.reloads;s.reloadArea+=h.reloadArea;s.trimCuts+=h.trimCuts;s.estimatedCuts+=h.estimatedCuts;s.estimatedLength+=h.estimatedLength;return s},{reloads:0,reloadArea:0,trimCuts:0,estimatedCuts:0,estimatedLength:0})}
 
-export function optimize(rows,board,k=3.2,criterion='cuts',technology='auto',profile={}){if(!Number.isFinite(k)||k<0)throw Error('Nieprawidłowy rzaz');if(!Number.isFinite(board.w)||!Number.isFinite(board.h)||board.w<=0||board.h<=0)throw Error('Nieprawidłowy wymiar arkusza');const parts=[];for(const p of rows){if(!Number.isFinite(p.l)||!Number.isFinite(p.w)||p.l<=0||p.w<=0||!Number.isInteger(p.q)||p.q<1||p.q>500)continue;if(parts.length+p.q>1000)throw Error('Limit 1000 formatek na materiał');for(let i=0;i<p.q;i++)parts.push(p)}const sorts=[(a,b)=>b.l*b.w-a.l*a.w,(a,b)=>Math.max(b.l,b.w)-Math.max(a.l,a.w),(a,b)=>Math.min(b.l,b.w)-Math.min(a.l,a.w),(a,b)=>b.l-a.l,(a,b)=>b.w-a.w,(a,b)=>b.l+b.w-a.l-a.w];let best,score;const assess=t=>{if(criterion==='workshop'&&score&&compare([t.unplaced.length,t.boards.length],score.slice(0,2))>0)return;const free=t.boards.flatMap(b=>b.free),largest=free.reduce((s,r)=>s+r.w*r.h*r.w*r.h,0);const cuts=t.boards.reduce((s,b)=>s+b.cuts,0),length=t.boards.reduce((s,b)=>s+b.sequence.reduce((n,c)=>n+c.length,0),0),patterns=new Set(t.boards.map(b=>JSON.stringify(b.parts.map(p=>[p.x,p.y,p.w,p.h]).sort((a,b)=>a[0]-b[0]||a[1]-b[1])))).size;const handling=criterion==='workshop'?handlingTotal(t.boards,k,profile,true):null;const secondary=criterion==='workshop'?[handling.reloads,handling.reloadArea,cuts,length,-largest]:criterion==='length'?[length,cuts,-largest]:criterion==='scrap'?[-largest,cuts,length]:criterion==='patterns'?[patterns,cuts,length,-largest]:criterion==='waste'?[t.boards.reduce((n,b)=>n+b.sequence.reduce((a,c)=>a+c.length*k,0),0),-largest,cuts]:[cuts,-largest,free.length,length];const v=[t.unplaced.length,t.boards.length,...secondary];if(!best||compare(v,score)<0){best=t;score=v}};
+export function optimize(rows,board,k=3.2,criterion='cuts',technology='auto',profile={}){profile={...profile,deferredTrim:board.trim??profile.deferredTrim??0};if(!Number.isFinite(k)||k<0)throw Error('Nieprawidłowy rzaz');if(!Number.isFinite(board.w)||!Number.isFinite(board.h)||board.w<=0||board.h<=0)throw Error('Nieprawidłowy wymiar arkusza');const parts=[];for(const p of rows){if(!Number.isFinite(p.l)||!Number.isFinite(p.w)||p.l<=0||p.w<=0||!Number.isInteger(p.q)||p.q<1||p.q>500)continue;if(parts.length+p.q>1000)throw Error('Limit 1000 formatek na materiał');for(let i=0;i<p.q;i++)parts.push(p)}const sorts=[(a,b)=>b.l*b.w-a.l*a.w,(a,b)=>Math.max(b.l,b.w)-Math.max(a.l,a.w),(a,b)=>Math.min(b.l,b.w)-Math.min(a.l,a.w),(a,b)=>b.l-a.l,(a,b)=>b.w-a.w,(a,b)=>b.l+b.w-a.l-a.w];let best,score;const assess=t=>{if(criterion==='workshop'&&score&&compare([t.unplaced.length,t.boards.length],score.slice(0,2))>0)return;const free=t.boards.flatMap(b=>b.free),largest=free.reduce((s,r)=>s+r.w*r.h*r.w*r.h,0);const cuts=t.boards.reduce((s,b)=>s+b.cuts,0),length=t.boards.reduce((s,b)=>s+b.sequence.reduce((n,c)=>n+c.length,0),0),patterns=new Set(t.boards.map(b=>JSON.stringify(b.parts.map(p=>[p.x,p.y,p.w,p.h]).sort((a,b)=>a[0]-b[0]||a[1]-b[1])))).size;const handling=criterion==='workshop'?handlingTotal(t.boards,k,profile,true):null;const secondary=criterion==='workshop'?[handling.reloads,handling.reloadArea,handling.estimatedCuts,handling.estimatedLength,-largest]:criterion==='length'?[length,cuts,-largest]:criterion==='scrap'?[-largest,cuts,length]:criterion==='patterns'?[patterns,cuts,length,-largest]:criterion==='waste'?[t.boards.reduce((n,b)=>n+b.sequence.reduce((a,c)=>a+c.length*k,0),0),-largest,cuts]:[cuts,-largest,free.length,length];const v=[t.unplaced.length,t.boards.length,...secondary];if(!best||compare(v,score)<0){best=t;score=v}};
 for(const cmp of sorts){const sorted=[...parts].sort(cmp);if(technology==='auto'||technology==='guillotine')for(let mode=0;mode<6;mode++)assess(run(sorted,board,k,mode));if(technology!=='guillotine')for(const transpose of [false,true]){if(technology==='horizontal'&&transpose||technology==='vertical'&&!transpose)continue;for(let mode=0;mode<2;mode++)assess(stripRun(sorted,board,k,transpose,mode))}}/* Deterministic diversified search. The baseline stays in the candidate pool. */
 if(technology==='auto'||technology==='guillotine'){
  const attempts=parts.length<=120?(criterion==='workshop'?36:18):parts.length<=350?(criterion==='workshop'?12:6):0;
@@ -175,5 +223,5 @@ if((technology==='auto'||technology==='guillotine')&&parts.length>1&&parts.lengt
   }
  }
 }
-const boards=best.boards.map(b=>criterion==='workshop'?handlingTree(b,k,profile,true,true):{...b,handling:estimateHandling(b,k,profile)});const handling=boards.reduce((s,b)=>({reloads:s.reloads+b.handling.reloads,reloadArea:s.reloadArea+b.handling.reloadArea}),{reloads:0,reloadArea:0});return {...best,boards,handling,total:parts.length,placed:parts.length-best.unplaced.length}}
+const boards=best.boards.map(b=>criterion==='workshop'?handlingTree(b,k,profile,true,true):{...b,handling:estimateHandling(b,k,profile)});const handling=boards.reduce((s,b)=>({reloads:s.reloads+b.handling.reloads,reloadArea:s.reloadArea+b.handling.reloadArea,trimCuts:s.trimCuts+b.handling.trimCuts,estimatedCuts:s.estimatedCuts+b.handling.estimatedCuts,estimatedLength:s.estimatedLength+b.handling.estimatedLength}),{reloads:0,reloadArea:0,trimCuts:0,estimatedCuts:0,estimatedLength:0});return {...best,boards,handling,total:parts.length,placed:parts.length-best.unplaced.length}}
 export function equalCuts(length,count,kerf){if(!Number.isFinite(length)||length<=0||!Number.isInteger(count)||count<1||!Number.isFinite(kerf)||kerf<0||length-(count-1)*kerf<=0)throw Error('Sprawdź wymiary');return {piece:(length-(count-1)*kerf)/count,cuts:count-1,loss:(count-1)*kerf}}
