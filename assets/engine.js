@@ -85,10 +85,78 @@ function expandBlocks(plan,k,verticalFirst){
  return {...plan,unplaced};
 }
 
-export function optimize(rows,board,k=3.2,criterion='cuts',technology='auto'){if(!Number.isFinite(k)||k<0)throw Error('Nieprawidłowy rzaz');if(!Number.isFinite(board.w)||!Number.isFinite(board.h)||board.w<=0||board.h<=0)throw Error('Nieprawidłowy wymiar arkusza');const parts=[];for(const p of rows){if(!Number.isFinite(p.l)||!Number.isFinite(p.w)||p.l<=0||p.w<=0||!Number.isInteger(p.q)||p.q<1||p.q>500)continue;if(parts.length+p.q>1000)throw Error('Limit 1000 formatek na materiał');for(let i=0;i<p.q;i++)parts.push(p)}const sorts=[(a,b)=>b.l*b.w-a.l*a.w,(a,b)=>Math.max(b.l,b.w)-Math.max(a.l,a.w),(a,b)=>Math.min(b.l,b.w)-Math.min(a.l,a.w),(a,b)=>b.l-a.l,(a,b)=>b.w-a.w,(a,b)=>b.l+b.w-a.l-a.w];let best,score;const assess=t=>{const free=t.boards.flatMap(b=>b.free),largest=free.reduce((s,r)=>s+r.w*r.h*r.w*r.h,0);const cuts=t.boards.reduce((s,b)=>s+b.cuts,0),length=t.boards.reduce((s,b)=>s+b.sequence.reduce((n,c)=>n+c.length,0),0),patterns=new Set(t.boards.map(b=>JSON.stringify(b.parts.map(p=>[p.x,p.y,p.w,p.h]).sort((a,b)=>a[0]-b[0]||a[1]-b[1])))).size;const secondary=criterion==='length'?[length,cuts,-largest]:criterion==='scrap'?[-largest,cuts,length]:criterion==='patterns'?[patterns,cuts,length,-largest]:criterion==='waste'?[t.boards.reduce((n,b)=>n+b.sequence.reduce((a,c)=>a+c.length*k,0),0),-largest,cuts]:[cuts,-largest,free.length,length];const v=[t.unplaced.length,t.boards.length,...secondary];if(!best||compare(v,score)<0){best=t;score=v}};
+
+// WORKSHOP: recover the slicing tree, then optimize material handling.
+// "near" = left/top offcut; "far" = right/bottom. The machine profile
+// specifies which side stays on the saw. Reloads exclude the initial sheet,
+// finished parts, scrap and cuts that leave no second physical fragment.
+function cuttingTree(b,k){
+ const root={x:0,y:0,w:b.w,h:b.h},open=[root],tol=1e-6,eq=(a,b)=>Math.abs(a-b)<=tol;
+ for(const c of b.sequence){
+  const v=c.axis==='vertical';
+  const i=open.findIndex(r=>v?eq(r.y,c.y)&&eq(r.h,c.length)&&c.x>r.x+eps&&c.x+k<=r.x+r.w+tol:eq(r.x,c.x)&&eq(r.w,c.length)&&c.y>r.y+eps&&c.y+k<=r.y+r.h+tol);
+  if(i<0)throw Error('Nieprawidłowe drzewo przejazdów');
+  const n=open.splice(i,1)[0],{x,y,w,h}=n;
+  const near=v?{x,y,w:c.x-x,h}:{x,y,w,h:c.y-y},far=v?{x:c.x+k,y,w:x+w-c.x-k,h}:{x,y:c.y+k,w,h:y+h-c.y-k};
+  n.axis=c.axis;n.near=near;n.far=far.w>eps&&far.h>eps?far:null;
+  open.push(near);if(n.far)open.push(n.far);
+ }
+ return {root,leaves:open};
+}
+function handlingTree(b,k,profile={},rearrange=false,materialize=false){
+ const {root,leaves}=cuttingTree(b,k),kept=axis=>profile[axis]==='near'?'near':'far';
+ let reloads=0,reloadArea=0;
+ const area=n=>n?n.w*n.h:0,needs=n=>!!n?.axis;
+ function choose(n){
+  if(!n?.axis)return;
+  // Swapping children only translates pieces; widths, heights, grain and
+  // edging orientation remain unchanged. No swap at a kerf-only boundary.
+  if(rearrange&&n.far){
+   const keep=kept(n.axis),remove=keep==='far'?'near':'far';
+   const penalty=x=>[Number(needs(x)),needs(x)?area(x):0];
+   if(compare(penalty(n[remove]),penalty(n[keep]))>0)[n.near,n.far]=[n.far,n.near];
+  }
+  if(n.far){
+   const remove=kept(n.axis)==='far'?n.near:n.far;
+   if(needs(remove)){reloads++;reloadArea+=area(remove)}
+  }
+  choose(n.near);choose(n.far);
+ }
+ choose(root);
+ const handling={reloads,reloadArea};
+ if(!materialize)return handling;
+ const eq=(r,o)=>['x','y','w','h'].every(key=>Math.abs(r[key]-o[key])<=1e-6);
+ for(const leaf of leaves){
+  const p=b.parts.find(o=>eq(leaf,o));
+  if(p)leaf.part=p;
+  else if(b.free.some(o=>eq(leaf,o)))leaf.scrap=true;
+  else throw Error('Niezgodny fragment drzewa rozkroju');
+ }
+ const parts=[],free=[],sequence=[];
+ function place(n,x,y){
+  if(!n.axis){
+   if(n.part)parts.push({...n.part,x,y});
+   else if(n.scrap)free.push({x,y,w:n.w,h:n.h});
+   return;
+  }
+  const v=n.axis==='vertical',cx=v?x+n.near.w:x,cy=v?y:y+n.near.h;
+  sequence.push({axis:n.axis,x:cx,y:cy,length:v?n.h:n.w});
+  const farX=v?cx+k:x,farY=v?y:cy+k;
+  // Finish the retained side before reloading the removed branch.
+  if(kept(n.axis)==='far'&&n.far){place(n.far,farX,farY);place(n.near,x,y)}
+  else{place(n.near,x,y);if(n.far)place(n.far,farX,farY)}
+ }
+ place(root,0,0);
+ if(parts.length!==b.parts.length||free.length!==b.free.length||sequence.length!==b.sequence.length)throw Error('Niezgodny wynik WORKSHOP');
+ return {...b,parts,free,sequence,cuts:sequence.length,handling};
+}
+export function estimateHandling(board,k=3.2,profile={}){return handlingTree(board,k,profile)}
+function handlingTotal(boards,k,profile,rearrange=false){return boards.reduce((s,b)=>{const h=handlingTree(b,k,profile,rearrange);s.reloads+=h.reloads;s.reloadArea+=h.reloadArea;return s},{reloads:0,reloadArea:0})}
+
+export function optimize(rows,board,k=3.2,criterion='cuts',technology='auto',profile={}){if(!Number.isFinite(k)||k<0)throw Error('Nieprawidłowy rzaz');if(!Number.isFinite(board.w)||!Number.isFinite(board.h)||board.w<=0||board.h<=0)throw Error('Nieprawidłowy wymiar arkusza');const parts=[];for(const p of rows){if(!Number.isFinite(p.l)||!Number.isFinite(p.w)||p.l<=0||p.w<=0||!Number.isInteger(p.q)||p.q<1||p.q>500)continue;if(parts.length+p.q>1000)throw Error('Limit 1000 formatek na materiał');for(let i=0;i<p.q;i++)parts.push(p)}const sorts=[(a,b)=>b.l*b.w-a.l*a.w,(a,b)=>Math.max(b.l,b.w)-Math.max(a.l,a.w),(a,b)=>Math.min(b.l,b.w)-Math.min(a.l,a.w),(a,b)=>b.l-a.l,(a,b)=>b.w-a.w,(a,b)=>b.l+b.w-a.l-a.w];let best,score;const assess=t=>{if(criterion==='workshop'&&score&&compare([t.unplaced.length,t.boards.length],score.slice(0,2))>0)return;const free=t.boards.flatMap(b=>b.free),largest=free.reduce((s,r)=>s+r.w*r.h*r.w*r.h,0);const cuts=t.boards.reduce((s,b)=>s+b.cuts,0),length=t.boards.reduce((s,b)=>s+b.sequence.reduce((n,c)=>n+c.length,0),0),patterns=new Set(t.boards.map(b=>JSON.stringify(b.parts.map(p=>[p.x,p.y,p.w,p.h]).sort((a,b)=>a[0]-b[0]||a[1]-b[1])))).size;const handling=criterion==='workshop'?handlingTotal(t.boards,k,profile,true):null;const secondary=criterion==='workshop'?[handling.reloads,handling.reloadArea,cuts,length,-largest]:criterion==='length'?[length,cuts,-largest]:criterion==='scrap'?[-largest,cuts,length]:criterion==='patterns'?[patterns,cuts,length,-largest]:criterion==='waste'?[t.boards.reduce((n,b)=>n+b.sequence.reduce((a,c)=>a+c.length*k,0),0),-largest,cuts]:[cuts,-largest,free.length,length];const v=[t.unplaced.length,t.boards.length,...secondary];if(!best||compare(v,score)<0){best=t;score=v}};
 for(const cmp of sorts){const sorted=[...parts].sort(cmp);if(technology==='auto'||technology==='guillotine')for(let mode=0;mode<6;mode++)assess(run(sorted,board,k,mode));if(technology!=='guillotine')for(const transpose of [false,true]){if(technology==='horizontal'&&transpose||technology==='vertical'&&!transpose)continue;for(let mode=0;mode<2;mode++)assess(stripRun(sorted,board,k,transpose,mode))}}/* Deterministic diversified search. The baseline stays in the candidate pool. */
 if(technology==='auto'||technology==='guillotine'){
- const attempts=parts.length<=120?18:parts.length<=350?6:0;
+ const attempts=parts.length<=120?(criterion==='workshop'?36:18):parts.length<=350?(criterion==='workshop'?12:6):0;
  let seed=0x5eeda123;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
  for(let i=0;i<attempts;i++){const weight=parts.map(p=>({p,score:(i%3===0?p.l*p.w:i%3===1?Math.max(p.l,p.w):Math.min(p.l,p.w))*(.6+rand()*.8)}));const order=weight.sort((a,b)=>b.score-a.score).map(v=>v.p);assess(run(order,board,k,i%6));assess(run(order,board,k,(i+2)%6))}
 }
@@ -105,5 +173,5 @@ if((technology==='auto'||technology==='guillotine')&&parts.length>1&&parts.lengt
   }
  }
 }
-return {...best,total:parts.length,placed:parts.length-best.unplaced.length}}
+const boards=best.boards.map(b=>criterion==='workshop'?handlingTree(b,k,profile,true,true):{...b,handling:estimateHandling(b,k,profile)});const handling=boards.reduce((s,b)=>({reloads:s.reloads+b.handling.reloads,reloadArea:s.reloadArea+b.handling.reloadArea}),{reloads:0,reloadArea:0});return {...best,boards,handling,total:parts.length,placed:parts.length-best.unplaced.length}}
 export function equalCuts(length,count,kerf){if(!Number.isFinite(length)||length<=0||!Number.isInteger(count)||count<1||!Number.isFinite(kerf)||kerf<0||length-(count-1)*kerf<=0)throw Error('Sprawdź wymiary');return {piece:(length-(count-1)*kerf)/count,cuts:count-1,loss:(count-1)*kerf}}

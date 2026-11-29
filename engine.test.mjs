@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {optimize,materials,edgeCode,equalCuts,orientations} from './assets/engine.js';
+import test from 'node:test';import assert from 'node:assert/strict';import {optimize,materials,edgeCode,equalCuts,orientations,estimateHandling} from './assets/engine.js';
 const p=(l,w,q=1,grain='any')=>({l,w,q,grain,edges:[true,true,false,true]});
 test('wymiary i rzaz',()=>{assert.equal(materials.hdf.w,2800);assert.equal(materials.hdf.h,2070);assert.equal(materials.furniture.w,2760);assert.equal(equalCuts(2500,5,3.2).cuts,4);assert(Math.abs(equalCuts(2500,5,3.2).piece-497.44)<1e-8)});
 test('okleina i słoje',()=>{assert.equal(edgeCode(p(600,400)),'1D2K');assert.equal(edgeCode(p(400,600)),'2D1K');assert.equal(orientations(p(400,600,1,'long'))[0].w,600);assert.equal(orientations(p(600,400,1,'short'))[0].w,400)});
@@ -38,6 +38,54 @@ test('powtarzalne formatki: bloki, rzaz, przejazdy i zgodność identyfikatorów
   for(const o of b.parts){assert(rows.includes(o.p));assert(orientations(o.p).some(a=>a.w===o.w&&a.h===o.h));assert(rects.some(r=>['x','y','w','h'].every(k=>Math.abs(r[k]-o[k])<1e-6)))}
   const area=b.parts.reduce((n,o)=>n+o.w*o.h,0)+b.free.reduce((n,o)=>n+o.w*o.h,0)+b.sequence.reduce((n,c)=>n+c.length*3.2,0);
   assert(Math.abs(area-b.w*b.h)<1e-4);
+ }
+ }
+});
+
+test('WORKSHOP: fragment odłożony do docięcia liczy się jako załadunek',()=>{
+ const b={w:100,h:100,sequence:[{axis:'vertical',x:40,y:0,length:100},{axis:'horizontal',x:0,y:30,length:40}]};
+ assert.equal(estimateHandling(b,0).reloads,1);
+ assert.equal(estimateHandling(b,0).reloadArea,4000);
+ assert.equal(estimateHandling(b,0,{vertical:'near'}).reloads,0);
+});
+test('WORKSHOP: dwa rozgałęzienia wymagające dalszych cięć',()=>{
+ const b={w:100,h:100,sequence:[{axis:'vertical',x:40,y:0,length:100},{axis:'horizontal',x:0,y:30,length:40},{axis:'horizontal',x:40,y:50,length:60}]};
+ assert.equal(estimateHandling(b,0).reloads,1);
+ assert.equal(estimateHandling(b,0,{vertical:'near'}).reloadArea,6000);
+});
+test('WORKSHOP: bez ponownego załadunku przy gotowych pasach',()=>{
+ const b={w:100,h:100,sequence:[{axis:'vertical',x:40,y:0,length:100},{axis:'vertical',x:70,y:0,length:100}]};
+ assert.equal(estimateHandling(b,0).reloads,0);
+});
+test('WORKSHOP: rzaz do krawędzi bez drugiego fragmentu',()=>{
+ const b={w:100,h:100,sequence:[{axis:'vertical',x:96.8,y:0,length:100},{axis:'horizontal',x:0,y:30,length:96.8}]};
+ assert.equal(estimateHandling(b,3.2).reloads,0);
+});
+test('WORKSHOP: zamówienie OSB z PDF, zachowana liczba płyt, mniej przekładań',()=>{
+ const rows=[p(720,560,2),p(564,560,2),p(564,540,3),p(716,396,4),p(1200,600),p(1200,100,4)];
+ const base=optimize(rows,materials.osb,3.2,'cuts');
+ const w=optimize(rows,materials.osb,3.2,'workshop');
+ assert.equal(w.placed,16);assert.equal(w.boards.length,2);
+ assert(w.handling.reloads<=base.handling.reloads);
+});
+test('WORKSHOP: pełne przejazdy, bilans i słoje dla czterech profili piły',()=>{
+ let seed=25;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);
+ const eq=(a,b)=>['x','y','w','h'].every(k=>Math.abs(a[k]-b[k])<1e-6);
+ for(let t=0;t<20;t++){
+ const rows=Array.from({length:7},()=>p(100+Math.floor(rand()*1000),100+Math.floor(rand()*850),1+Math.floor(rand()*3),['any','long','short','length'][Math.floor(rand()*4)]));
+ const profile={vertical:t%2?'near':'far',horizontal:t%4<2?'near':'far'};
+ const base=optimize(rows,materials.furniture,3.2,'cuts','auto',profile);
+ const w=optimize(rows,materials.furniture,3.2,'workshop','auto',profile);
+ assert.equal(w.placed,w.total);assert(w.boards.length<=base.boards.length);if(w.boards.length===base.boards.length)assert(w.handling.reloads<=base.handling.reloads);
+ for(const b of w.boards){
+ let rects=[{x:0,y:0,w:b.w,h:b.h}];
+ for(const c of b.sequence){const v=c.axis==='vertical';const i=rects.findIndex(r=>v?Math.abs(r.y-c.y)<1e-6&&Math.abs(r.h-c.length)<1e-6&&c.x>r.x&&c.x+3.2<=r.x+r.w+1e-6:Math.abs(r.x-c.x)<1e-6&&Math.abs(r.w-c.length)<1e-6&&c.y>r.y&&c.y+3.2<=r.y+r.h+1e-6);assert(i>=0,'niepełny przejazd');const r=rects.splice(i,1)[0],a=v?{...r,w:c.x-r.x}:{...r,h:c.y-r.y},d=v?{...r,x:c.x+3.2,w:r.x+r.w-c.x-3.2}:{...r,y:c.y+3.2,h:r.y+r.h-c.y-3.2};rects.push(a);if(d.w>1e-6&&d.h>1e-6)rects.push(d)}
+ assert.equal(b.parts.length+b.free.length,rects.length);
+ for(const o of b.parts){assert(rows.includes(o.p));assert(orientations(o.p).some(a=>a.w===o.w&&a.h===o.h));assert(rects.some(r=>eq(r,o)))}
+ for(const o of b.free)assert(rects.some(r=>eq(r,o)));
+ assert.equal(estimateHandling(b,3.2,profile).reloads,b.handling.reloads);
+ const area=b.parts.reduce((n,o)=>n+o.w*o.h,0)+b.free.reduce((n,o)=>n+o.w*o.h,0)+b.sequence.reduce((n,c)=>n+c.length*3.2,0);
+ assert(Math.abs(area-b.w*b.h)<1e-4);
  }
  }
 });
