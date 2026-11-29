@@ -125,3 +125,47 @@
  html:not(.mobile-equal-only) body[data-app=lebercut] #settings .decor-buttons button{padding:5px 7px;min-height:34px;border-radius:8px;font-size:12px}
  html:not(.mobile-equal-only) body[data-app=lebercut] #settings [data-color] i{width:27px;height:20px}
 }
+
+/* Plan-first 2D preview. Statistics occupy the side column, never a full-width row. */
+@media screen{
+ body[data-app=lebercut] #results .preview-body{display:grid;grid-template-columns:minmax(210px,260px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px;padding:8px;overflow:hidden}
+ body[data-app=lebercut] #results #warning{grid-column:1/-1;grid-row:1;max-height:70px;overflow:auto}
+ body[data-app=lebercut] #results #warning:empty{display:none}
+ body[data-app=lebercut] #results #preview-side{grid-column:1;grid-row:2;min-height:0;min-width:0;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px;overscroll-behavior:contain}
+ body[data-app=lebercut] #results #boards{grid-column:2;grid-row:2;min-width:0;min-height:0;overflow:hidden}
+ body[data-app=lebercut] #results #preview-side h3{margin:0 0 7px;font-size:12px;letter-spacing:.015em;color:#46566a}
+ body[data-app=lebercut] #results #sheet-nav-host{padding:9px;background:#fff;border:1px solid #d8dfe7;border-radius:8px}
+ body[data-app=lebercut] #results #preview-side .sheet-list{display:flex;flex-direction:column;max-height:none;overflow:visible;gap:5px}
+ body[data-app=lebercut] #results #preview-side .sheet-list button{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center;text-align:left;gap:8px;padding:7px;min-height:54px;border-radius:6px;white-space:normal}
+ body[data-app=lebercut] #results .sheet-mini{width:100%;height:auto;max-height:64px;display:block}
+ body[data-app=lebercut] #results .sheet-list button span{display:grid;gap:2px;min-width:0}
+ body[data-app=lebercut] #results .sheet-list button b{font-size:12px}
+ body[data-app=lebercut] #results .sheet-list button small{font-size:10px;color:#46566a}
+ body[data-app=lebercut] #results .lc-side-section{background:#fff;border:1px solid #d8dfe7;border-radius:8px;padding:9px;margin:0 0 6px;font-size:12px;color:#172331}
+ body[data-app=lebercut] #results #sheet-info-host .lc-side-section:last-child{margin-bottom:0}
+ body[data-app=lebercut] #results .lc-side-section summary{font-weight:650;cursor:pointer;color:#334155}
+ body[data-app=lebercut] #results .lc-side-section li{font-size:11px;margin:5px 0}
+ body[data-app=lebercut] #results .lc-side-section :is(ul,ol){padding-left:16px;margin:6px 0}
+ body[data-app=lebercut] #results .lc-side-section [data-remnant]{font-size:10px;padding:4px 6px;white-space:normal}
+ body[data-app=lebercut] #results .lc-values{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;margin:0}
+ body[data-app=lebercut] #results .lc-values dt{color:#586579}
+ body[data-app=lebercut] #results .lc-values dd{font-weight:650;margin:0;text-align:right;font-variant-numeric:tabular-nums}
+ body[data-app=lebercut] #results .lc-grain{display:flex;align-items:center;gap:5px;margin-top:8px;color:#46566a}
+ body[data-app=lebercut] #results #stats{display:grid;grid-template-columns:1fr;gap:5px;margin:0}
+ body[data-app=lebercut] #results #stats>div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0;border:0;border-radius:0;background:transparent!important}
+ body[data-app=lebercut] #results #stats b{font-size:13px;font-variant-numeric:tabular-nums;color:#172331}
+ body[data-app=lebercut] #results #stats small{font-size:12px}
+ body[data-app=lebercut] #results #totals{display:grid;gap:5px;margin:0;padding:0;border:0;background:transparent!important;box-shadow:none}
+ body[data-app=lebercut] #results #totals span{display:flex;justify-content:space-between;gap:6px;font-size:12px}
+ body[data-app=lebercut] #results #totals strong{font-size:12px;color:#172331}
+ body[data-app=lebercut] #results .lc-plan{display:flex;flex-direction:column;min-width:0;min-height:0;height:100%;margin:0;padding:6px;background:#fff!important;border:1px solid #d8dfe7;border-radius:6px;gap:4px}
+ body[data-app=lebercut] #results .lc-plan-title{display:flex;justify-content:space-between;gap:8px;flex:none;padding:0 4px;font-size:12px;color:#46566a}
+ body[data-app=lebercut] #results .lc-plan-title b{color:#172331}
+ body[data-app=lebercut] #results .lc-plan .board-svg{display:block;width:100%;height:0;min-height:0;max-height:none!important;flex:1 1 0;background:#fff}
+ body[data-app=lebercut] #results .lc-plan-caption{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 14px;flex:none;font-size:10px;color:#586579}
+ body[data-app=lebercut] #results .lc-plan-caption .swatch.part{background:#e2ecd9}
+ body[data-app=lebercut] #results .preview-header{padding:5px 12px}
+ body[data-app=lebercut] #results .preview-footer{padding:5px 12px;gap:6px}
+}
+@media screen and (min-width:1500px){body[data-app=lebercut] #results .preview-body{grid-template-columns:minmax(220px,285px) minmax(0,1fr)}}
+@media screen and (max-width:1000px){body[data-app=lebercut] #results .preview-body{display:flex;flex-direction:column;overflow:auto}body[data-app=lebercut] #results #boards{order:1;overflow:visible;min-height:300px}body[data-app=lebercut] #results #preview-side{order:2;overflow:visible}body[data-app=lebercut] #results .lc-plan{height:auto}body[data-app=lebercut] #results .lc-plan .board-svg{height:auto;flex:none}}
