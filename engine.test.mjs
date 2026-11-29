@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {optimize,materials,edgeCode,equalCuts,orientations,estimateHandling} from './assets/engine.js';
+import test from 'node:test';import assert from 'node:assert/strict';import {optimize,materials,edgeCode,equalCuts,orientations,estimateHandling,boardDimensions} from './assets/engine.js';
 const p=(l,w,q=1,grain='any')=>({l,w,q,grain,edges:[true,true,false,true]});
 test('wymiary i rzaz',()=>{assert.equal(materials.hdf.w,2800);assert.equal(materials.hdf.h,2070);assert.equal(materials.furniture.w,2760);assert.equal(equalCuts(2500,5,3.2).cuts,4);assert(Math.abs(equalCuts(2500,5,3.2).piece-497.44)<1e-8)});
 test('okleina i słoje',()=>{assert.equal(edgeCode(p(600,400)),'1D2K');assert.equal(edgeCode(p(400,600)),'2D1K');assert.equal(orientations(p(400,600,1,'long'))[0].w,600);assert.equal(orientations(p(600,400,1,'short'))[0].w,400)});
@@ -88,4 +88,15 @@ test('WORKSHOP: pełne przejazdy, bilans i słoje dla czterech profili piły',()
  assert(Math.abs(area-b.w*b.h)<1e-4);
  }
  }
+});
+
+test('brzegowanie i rzaz: nominał, pole robocze i rzeczywista szczelina',()=>{
+ const f=boardDimensions({m:'furniture'}),o=boardDimensions({m:'osb'}),h=boardDimensions({m:'hdf'});
+ assert.equal(f.w,2760);assert.equal(f.h,2030);assert.equal(f.trim,20);assert.equal(f.nominal[0],2800);assert.equal(f.nominal[1],2070);
+ assert.equal(o.w,2500);assert.equal(o.h,1250);assert.equal(o.trim,0);assert.equal(h.trim,0);
+ const b={w:203.2,h:100};const plan=optimize([p(100,100,2,'length')],b,3.2,'workshop');
+ assert.equal(plan.boards.length,1);assert.equal(plan.placed,2);
+ const items=plan.boards[0].parts.slice().sort((a,b)=>a.x-b.x);
+ assert(Math.abs(items[1].x-items[0].x-items[0].w-3.2)<1e-6);
+ assert.equal(optimize([p(100,100,2,'length')],{w:203,h:100},3.2,'workshop').boards.length,2);
 });

@@ -1,4 +1,6 @@
 export const materials={furniture:{label:'Płyta meblowa',w:2760,h:2030,nominal:[2800,2070],colors:['Biała','Sonoma','Wenge','Popiel','Craft złoty','Dąb Grandson']},osb:{label:'OSB',w:2500,h:1250,nominal:[2500,1250],colors:['']},hdf:{label:'HDF',w:2800,h:2070,nominal:[2800,2070],colors:['Surowa','Biała']}};
+// trim is the total strip removed at each edge, including the trim cut's kerf.
+export function boardDimensions(g){const m=materials[g.m],w=g.stockW??m.nominal[0],h=g.stockH??m.nominal[1],trim=g.trim??(g.m==='furniture'?20:0);return {w:w-2*trim,h:h-2*trim,nominal:[w,h],trim}}
 export const grainDefault=(m,c)=>m==='furniture'&&!['Biała','Popiel'].includes(c)?'long':'any';
 export const edgeCode=p=>{const horizontal=Number(!!p.edges[0])+Number(!!p.edges[2]),vertical=Number(!!p.edges[1])+Number(!!p.edges[3]);const [d,k]=p.l>=p.w?[horizontal,vertical]:[vertical,horizontal];return (d?d+'D':'')+(k?k+'K':'')||'—'};
 export const edgeLength=p=>p.l*(Number(!!p.edges[0])+Number(!!p.edges[2]))+p.w*(Number(!!p.edges[1])+Number(!!p.edges[3]));
