@@ -1,0 +1,63 @@
+/* LEBERCUT — light-only technical workbench; never affects print. */
+@media screen{
+ html,html:has(body[data-app=lebercut]),body[data-app=lebercut]{background:#f4f6f8!important;color:#172331!important;color-scheme:light!important}
+ body[data-app=lebercut]{--nb-bg:#f4f6f8;--nb-panel:#fff;--nb-ink:#172331;--nb-muted:#586579;--nb-line:#d8dfe7;--line:#d8dfe7;--muted:#586579;--blue:#2768c7;--accent:#2768c7}
+ body[data-app=lebercut] :is(.paper-header.nobody-header,.top,.modebar,.panel,.totals,dialog:not(#results),#archive,#stock-dialog){background:#fff!important;color:#172331!important;border-color:#d8dfe7!important;box-shadow:none}
+ body[data-app=lebercut] :is(.paper-wordmark,.nh-name,.brand,.top a,.top span,.nh-right a){color:#172331!important}
+ body[data-app=lebercut] .brand img{content:url('logo.png')}
+ body[data-app=lebercut] :is(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),textarea,select){background:#fff!important;color:#172331!important;border:1px solid #cbd5e1!important}
+ body[data-app=lebercut] :is(button:not(.primary),.button,.nh-right a,#layout #flow-back,#layout #add-row,#results #fullscreen){background:#f2f5f8!important;color:#172331!important;border:1px solid #d8dfe7!important}
+ body[data-app=lebercut] :is(button.primary,#layout #reveal,#print){background:#2768c7!important;color:#fff!important;border-color:#2768c7!important}
+ body[data-app=lebercut] :is(.selected,.active,[aria-pressed=true]):not(.primary){border-color:#2768c7!important;color:#164f9c!important}
+ body[data-app=lebercut] :is(.entry-table th,.board-size,.command-bar,.batch,.pro-stage,.pro-fit,.pro-fit input){background:#f4f6f8!important;color:#172331!important;border-color:#d8dfe7!important}
+ body[data-app=lebercut] :is(.hint,.grain-note,.pro-stage small,.pro-fit small,.grain-help,.step,.micro,.subtle){color:#586579!important}
+ body[data-app=lebercut] .pro-stage .pro-tools button{background:#e8eef5!important}
+ body[data-app=lebercut] #layout #reset-floating{color:#a42635!important;background:#fff2f3!important;border-color:#ecc7cb!important}
+ html.mobile-equal-only body[data-app=lebercut],html.mobile-equal-only body[data-app=lebercut] #equal .panel{background:#f4f6f8!important;color:#172331!important}
+ html.mobile-equal-only body[data-app=lebercut] #equal .panel{background:#fff!important;border:1px solid #d8dfe7!important}
+ html.mobile-equal-only body[data-app=lebercut] #equal :is(label,small){color:#586579!important}
+ html.mobile-equal-only body[data-app=lebercut] #equal button.lite-only{background:#e8eef5!important;color:#172331!important}
+ body[data-app=lebercut] #results{background:#f4f6f8!important;color:#172331!important}
+ body[data-app=lebercut] #results .preview-header,body[data-app=lebercut] #results .preview-footer{background:#fff!important;border-color:#d8dfe7;padding:8px 16px}
+ body[data-app=lebercut] #results .preview-header h2{font-size:18px}
+ body[data-app=lebercut] #results .preview-header select{width:auto;min-width:180px;max-width:48vw}
+ body[data-app=lebercut] #results .stats>div{background:white!important;color:#172331;border:1px solid #d8dfe7;border-radius:10px;padding:6px 10px;gap:2px}
+ body[data-app=lebercut] #results .stats b{font-size:19px;color:#164f9c}
+ body[data-app=lebercut] #results .stats small{color:#586579;font-size:11px}
+ body[data-app=lebercut] #results .sheet-list button[aria-pressed=true]{background:#e8f0fe!important;border-color:#2768c7!important}
+ body[data-app=lebercut] #results .cut-workbench .board{background:white!important;color:#172331;border:1px solid #d8dfe7}
+ body[data-app=lebercut] #results .sheet-summary,body[data-app=lebercut] #results .sheet-list details{background:#fff;border:1px solid #d8dfe7;border-radius:8px;padding:8px;color:#334155}
+ body[data-app=lebercut] #results .sheet-list details ul,body[data-app=lebercut] #results .sheet-list details ol{padding-left:18px;margin:6px 0}
+ body[data-app=lebercut] #results .sheet-list details button{white-space:normal}
+ html:has(body[data-app=lebercut] #results[open]){overflow:hidden!important}
+}
+@media screen and (min-width:1001px) and (pointer:fine){
+ body[data-app=lebercut] #results .preview-body{display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto auto;gap:6px;padding:8px 16px;overflow:hidden}
+ body[data-app=lebercut] #results .cut-toggle{grid-row:1;margin:0;font-size:12px}
+ body[data-app=lebercut] #results #stats{grid-row:2;grid-template-columns:repeat(5,minmax(0,1fr));margin:0;gap:6px}
+ body[data-app=lebercut] #results #warning{grid-row:3;max-height:70px;overflow:auto;margin:0}
+ body[data-app=lebercut] #results #warning:empty{display:none}
+ body[data-app=lebercut] #results #boards{grid-row:4;min-height:0;overflow:hidden}
+ body[data-app=lebercut] #results .legend{grid-row:5;margin:0;font-size:11px}
+ body[data-app=lebercut] #results #totals{grid-row:6;margin:0;padding:6px 10px;gap:12px;font-size:12px}
+ body[data-app=lebercut] #results #totals strong{font-size:14px}
+ body[data-app=lebercut] #results .cut-workbench{height:100%;min-height:0;grid-template-columns:minmax(160px,210px) minmax(0,1fr);align-items:stretch;gap:10px}
+ body[data-app=lebercut] #results .sheet-list{display:flex;flex-direction:column;min-height:0;max-height:none;overflow:auto;gap:6px}
+ body[data-app=lebercut] #results .sheet-list>*{flex:none}
+ body[data-app=lebercut] #results .cut-workbench .board{display:flex;flex-direction:column;height:100%;min-height:0;min-width:0;padding:8px;gap:5px;margin:0;overflow:hidden}
+ body[data-app=lebercut] #results .board-head{margin:0;flex:none}
+ body[data-app=lebercut] #results .board-head button{padding:4px 9px;min-height:30px}
+ body[data-app=lebercut] #results .board>.pro-tools{margin:0;gap:6px;flex:none}
+ body[data-app=lebercut] #results .board>.pro-tools button{padding:5px 10px;min-height:30px}
+ body[data-app=lebercut] #results .board-svg{display:block;width:100%;height:0;flex:1 1 0;min-height:0;max-height:none!important;background:#fff}
+ body[data-app=lebercut] #results .grain-note{flex:none;margin:0;font-size:10px}
+ body[data-app=lebercut] #results .pro-stage{display:flex;flex-direction:column;flex:1 1 0;min-height:0;overflow:hidden;padding:5px}
+ body[data-app=lebercut] #results .pro-stage canvas{flex:1 1 0;height:0;min-height:0;max-height:none}
+ body[data-app=lebercut] #results .pro-stage .pro-tools{margin:4px 0;flex:none}
+ body[data-app=lebercut] #results .preview-footer button{min-height:36px;padding:7px 12px;font-size:12px}
+ body[data-app=lebercut] #results .preview-footer #print{min-height:38px;padding:8px 14px}
+}
+@media screen and (max-width:1000px){
+ body[data-app=lebercut] #results .sheet-list{display:flex;flex-wrap:wrap;max-height:none}
+ body[data-app=lebercut] #results .sheet-list details{width:100%}
+}

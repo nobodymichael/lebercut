@@ -33,12 +33,77 @@ function stripRun(parts,board,k,transpose=false,mode=0){
  for(const b of boards){b.free=b.strips.filter(st=>W-st.x>eps).map(st=>rect(st.x,st.y,W-st.x,st.h));if(H-b.y>eps)b.free.push(rect(0,b.y,W,H-b.y));delete b.strips;delete b.y}
  return {boards,unplaced};
 }
+
+// Group identical dimensions and grain into guillotine-cuttable blocks.
+function blockParts(parts,board,k,variant){
+ const groups=new Map();
+ for(const p of parts){const key=JSON.stringify([p.l,p.w,p.grain]);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(p)}
+ const result=[];
+ for(const items of groups.values()){
+  let pos=0;
+  while(pos<items.length){
+   const remaining=items.length-pos;let best=null;
+   for(const o of orientations(items[pos])) {
+    const maxX=Math.min(remaining,Math.floor((board.w+k+eps)/(o.w+k))),maxY=Math.min(remaining,Math.floor((board.h+k+eps)/(o.h+k)));
+    for(let nx=1;nx<=maxX;nx++){
+     let nyMax=Math.min(maxY,Math.floor(remaining/nx));
+     for(const ny of new Set([1,nyMax,Math.max(1,nyMax-1)])){
+      if(ny<1||ny>nyMax||nx*ny<2)continue;
+      if(variant===0&&nx!==1||variant===1&&ny!==1)continue;
+      const w=nx*o.w+(nx-1)*k,h=ny*o.h+(ny-1)*k,count=nx*ny;
+      const score=variant===3?[-count,Math.abs(w/h-board.w/board.h),-Math.min(w,h)]:[-count,-Math.max(w,h),Math.abs(w-h)];
+      if(!best||compare(score,best.score)<0)best={o,nx,ny,w,h,count,score};
+     }
+    }
+   }
+   if(!best){result.push(items[pos++]);continue}
+   result.push({l:best.w,w:best.h,q:1,grain:'length',block:{...best,items:items.slice(pos,pos+best.count)}});pos+=best.count;
+  }
+ }
+ return result;
+}
+function expandBlocks(plan,k,verticalFirst){
+ const unplaced=plan.unplaced.flatMap(p=>p.block?p.block.items:[p]);
+ for(const b of plan.boards){
+  const next=[];
+  // Original sequence isolates all the blocks. Now cut each isolated block.
+  for(const entry of b.parts){
+   const block=entry.p.block;if(!block){next.push(entry);continue}
+   const {o,nx,ny,items}=block,{x,y,w,h}=entry;
+   const add=(axis,x,y,length)=>b.sequence.push({axis,x,y,length});
+   if(verticalFirst){
+    for(let i=1;i<nx;i++)add('vertical',x+i*(o.w+k)-k,y,h);
+    for(let i=0;i<nx;i++)for(let j=1;j<ny;j++)add('horizontal',x+i*(o.w+k),y+j*(o.h+k)-k,o.w);
+   }else{
+    for(let j=1;j<ny;j++)add('horizontal',x,y+j*(o.h+k)-k,w);
+    for(let j=0;j<ny;j++)for(let i=1;i<nx;i++)add('vertical',x+i*(o.w+k)-k,y+j*(o.h+k),o.h);
+   }
+   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)next.push({...o,x:x+i*(o.w+k),y:y+j*(o.h+k),p:items[j*nx+i],axis:verticalFirst?0:1});
+  }
+  b.parts=next;b.cuts=b.sequence.length;
+ }
+ return {...plan,unplaced};
+}
+
 export function optimize(rows,board,k=3.2,criterion='cuts',technology='auto'){if(!Number.isFinite(k)||k<0)throw Error('Nieprawidłowy rzaz');if(!Number.isFinite(board.w)||!Number.isFinite(board.h)||board.w<=0||board.h<=0)throw Error('Nieprawidłowy wymiar arkusza');const parts=[];for(const p of rows){if(!Number.isFinite(p.l)||!Number.isFinite(p.w)||p.l<=0||p.w<=0||!Number.isInteger(p.q)||p.q<1||p.q>500)continue;if(parts.length+p.q>1000)throw Error('Limit 1000 formatek na materiał');for(let i=0;i<p.q;i++)parts.push(p)}const sorts=[(a,b)=>b.l*b.w-a.l*a.w,(a,b)=>Math.max(b.l,b.w)-Math.max(a.l,a.w),(a,b)=>Math.min(b.l,b.w)-Math.min(a.l,a.w),(a,b)=>b.l-a.l,(a,b)=>b.w-a.w,(a,b)=>b.l+b.w-a.l-a.w];let best,score;const assess=t=>{const free=t.boards.flatMap(b=>b.free),largest=free.reduce((s,r)=>s+r.w*r.h*r.w*r.h,0);const cuts=t.boards.reduce((s,b)=>s+b.cuts,0),length=t.boards.reduce((s,b)=>s+b.sequence.reduce((n,c)=>n+c.length,0),0),patterns=new Set(t.boards.map(b=>JSON.stringify(b.parts.map(p=>[p.x,p.y,p.w,p.h]).sort((a,b)=>a[0]-b[0]||a[1]-b[1])))).size;const secondary=criterion==='length'?[length,cuts,-largest]:criterion==='scrap'?[-largest,cuts,length]:criterion==='patterns'?[patterns,cuts,length,-largest]:criterion==='waste'?[t.boards.reduce((n,b)=>n+b.sequence.reduce((a,c)=>a+c.length*k,0),0),-largest,cuts]:[cuts,-largest,free.length,length];const v=[t.unplaced.length,t.boards.length,...secondary];if(!best||compare(v,score)<0){best=t;score=v}};
 for(const cmp of sorts){const sorted=[...parts].sort(cmp);if(technology==='auto'||technology==='guillotine')for(let mode=0;mode<6;mode++)assess(run(sorted,board,k,mode));if(technology!=='guillotine')for(const transpose of [false,true]){if(technology==='horizontal'&&transpose||technology==='vertical'&&!transpose)continue;for(let mode=0;mode<2;mode++)assess(stripRun(sorted,board,k,transpose,mode))}}/* Deterministic diversified search. The baseline stays in the candidate pool. */
 if(technology==='auto'||technology==='guillotine'){
  const attempts=parts.length<=120?18:parts.length<=350?6:0;
  let seed=0x5eeda123;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
  for(let i=0;i<attempts;i++){const weight=parts.map(p=>({p,score:(i%3===0?p.l*p.w:i%3===1?Math.max(p.l,p.w):Math.min(p.l,p.w))*(.6+rand()*.8)}));const order=weight.sort((a,b)=>b.score-a.score).map(v=>v.p);assess(run(order,board,k,i%6));assess(run(order,board,k,(i+2)%6))}
+}
+// Grouped blocks complement the baseline search, preserving existing options.
+if((technology==='auto'||technology==='guillotine')&&parts.length>1&&parts.length<=350){
+ for(let variant=0;variant<4;variant++){
+  const grouped=blockParts(parts,board,k,variant);
+  if(grouped.length===parts.length)continue;
+  for(const cmp of sorts){
+   const sorted=[...grouped].sort(cmp);
+   for(const mode of [0,3,4,5]){
+    for(const verticalFirst of [false,true])assess(expandBlocks(run(sorted,board,k,mode),k,verticalFirst));
+   }
+  }
+ }
 }
 return {...best,total:parts.length,placed:parts.length-best.unplaced.length}}
 export function equalCuts(length,count,kerf){if(!Number.isFinite(length)||length<=0||!Number.isInteger(count)||count<1||!Number.isFinite(kerf)||kerf<0||length-(count-1)*kerf<=0)throw Error('Sprawdź wymiary');return {piece:(length-(count-1)*kerf)/count,cuts:count-1,loss:(count-1)*kerf}}

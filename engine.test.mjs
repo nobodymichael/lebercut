@@ -25,3 +25,19 @@ test('technologie cięcia i niestandardowy arkusz',()=>{
 });
 test('odrzuć pole robocze o niedodatnim wymiarze',()=>{let thrown=false;try{optimize([p(100,100)],{w:-1,h:500})}catch{thrown=true}assert(thrown)});
 test('pięć kryteriów i deterministyczny wynik',()=>{const rows=[p(380,200,7),p(250,510,3,'length'),p(170,170,10)];for(const k of ['cuts','length','scrap','patterns','waste']){const a=optimize(rows,{w:950,h:700},3.2,k);const b=optimize(rows,{w:950,h:700},3.2,k);assert.equal(a.placed,a.total);assert.equal(JSON.stringify(a),JSON.stringify(b))}});
+
+test('powtarzalne formatki: bloki, rzaz, przejazdy i zgodność identyfikatorów',()=>{
+ const rows=[{...p(1500,223,4,'length'),id:'B'},{...p(1599,123,1,'length'),id:'A'},{...p(600,402,2,'length'),id:'D'}];
+ for(const criterion of ['cuts','length','scrap','patterns','waste']){
+ const plan=optimize(rows,materials.furniture,3.2,criterion,'auto');assert.equal(plan.placed,7);assert.equal(plan.boards.length,1);
+ if(criterion==='cuts')assert(plan.boards[0].cuts<=10);
+ for(const b of plan.boards){
+  const rects=[{x:0,y:0,w:b.w,h:b.h}];
+  for(const c of b.sequence){const v=c.axis==='vertical';const i=rects.findIndex(r=>v?Math.abs(r.y-c.y)<1e-6&&Math.abs(r.h-c.length)<1e-6&&c.x>r.x&&c.x+3.2<=r.x+r.w+1e-6:Math.abs(r.x-c.x)<1e-6&&Math.abs(r.w-c.length)<1e-6&&c.y>r.y&&c.y+3.2<=r.y+r.h+1e-6);assert(i>=0,'niepełny przejazd');const r=rects.splice(i,1)[0],a=v?{...r,w:c.x-r.x}:{...r,h:c.y-r.y},d=v?{...r,x:c.x+3.2,w:r.x+r.w-c.x-3.2}:{...r,y:c.y+3.2,h:r.y+r.h-c.y-3.2};rects.push(a);if(d.w>1e-6&&d.h>1e-6)rects.push(d)}
+  assert.equal(b.cuts,b.sequence.length);
+  for(const o of b.parts){assert(rows.includes(o.p));assert(orientations(o.p).some(a=>a.w===o.w&&a.h===o.h));assert(rects.some(r=>['x','y','w','h'].every(k=>Math.abs(r[k]-o[k])<1e-6)))}
+  const area=b.parts.reduce((n,o)=>n+o.w*o.h,0)+b.free.reduce((n,o)=>n+o.w*o.h,0)+b.sequence.reduce((n,c)=>n+c.length*3.2,0);
+  assert(Math.abs(area-b.w*b.h)<1e-4);
+ }
+ }
+});
