@@ -1,7 +1,6 @@
 /* LEBERCUT — original blueprint + exact SVG logo, one continuous intro. */
 @media screen{
 .lc-cinema{--speed:1;--beat:1s;position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;isolation:isolate;overflow:hidden;background:#05070c;color:#f5f5f5;cursor:pointer;animation:lc-cinema-exit calc(4 * var(--beat)) linear both}
-.lc-cinema.lc-lite{--speed:.5;--beat:.5s}
 .lc-cinema .lc-glow{position:absolute;inset:-32%;z-index:-1;background:radial-gradient(ellipse 66% 40% at 45% 78%,#007bff,#123b87 32%,transparent 77%);filter:blur(28px);animation:lc-cinema-glow calc(4 * var(--beat)) ease both}
 .lc-cinema .lc-board{position:absolute;display:block;width:min(87vw,1350px,140dvh);height:auto;color:#6daaff;overflow:visible;animation:lc-board-out calc(4 * var(--beat)) ease both}
 .lc-cinema .lc-board .blue-drawing>*{stroke-dasharray:1;stroke-dashoffset:1;animation:lc-line calc(.7 * var(--beat)) ease both}
