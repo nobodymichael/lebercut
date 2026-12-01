@@ -1,33 +1,38 @@
-/* LEBERCUT — original blueprint + exact SVG logo, one continuous intro. */
+/* LEBERCUT — one technical drawing: board, cut guides, engraved wordmark. */
 @media screen{
-.lc-cinema{--speed:1;--beat:1s;position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;isolation:isolate;overflow:hidden;background:#05070c;color:#f5f5f5;cursor:pointer;animation:lc-cinema-exit calc(4 * var(--beat)) linear both}
-.lc-cinema .lc-glow{position:absolute;inset:-32%;z-index:-1;background:radial-gradient(ellipse 66% 40% at 45% 78%,#007bff,#123b87 32%,transparent 77%);filter:blur(28px);animation:lc-cinema-glow calc(4 * var(--beat)) ease both}
-.lc-cinema .lc-board{position:absolute;display:block;width:min(87vw,1350px,140dvh);height:auto;color:#6daaff;overflow:visible;animation:lc-board-out calc(4 * var(--beat)) ease both}
-.lc-cinema .lc-board .blue-drawing>*{stroke-dasharray:1;stroke-dashoffset:1;animation:lc-line calc(.7 * var(--beat)) ease both}
-.lc-cinema .lc-board .blue-one{animation-delay:calc(.52 * var(--beat))}
-.lc-cinema .lc-board .blue-two{animation-delay:calc(1.04 * var(--beat))}
-.lc-cinema .lc-board .blue-guide{animation-delay:calc(1.4 * var(--beat))}
-.lc-cinema .lc-board .blue-dims{animation:lc-dims calc(.35 * var(--beat)) calc(1.6 * var(--beat)) ease both}
-.lc-cinema .lc-content{display:grid;justify-items:center;gap:clamp(8px,2vh,16px);width:min(94vw,1500px);position:relative}
-.lc-cinema .lc-drawing{display:block;width:100%;height:auto;overflow:visible}
-.lc-cinema .lc-guides{animation:lc-guide calc(4 * var(--beat)) ease both}
-.lc-cinema .lc-guides [pathLength]{stroke-dasharray:1;stroke-dashoffset:1;animation:lc-line calc(.45 * var(--beat)) calc(1.55 * var(--beat)) ease both}
-.lc-cinema .lc-ink{animation:lc-ink-out calc(4 * var(--beat)) ease both}
-.lc-cinema .lc-ink path{vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:1;animation:lc-line calc(.68 * var(--beat)) cubic-bezier(.3,.1,.35,1) calc(1.42 * var(--beat) + var(--delay,0s) * var(--speed)) both}
-.lc-cinema .lc-fill{animation:lc-logo-fill calc(4 * var(--beat)) ease both}
-.lc-cinema .lc-shine{animation:lc-shine-opacity calc(4 * var(--beat)) linear both}
-.lc-cinema .lc-shine rect{animation:lc-shine-sweep calc(.62 * var(--beat)) calc(3.0 * var(--beat)) ease-in-out both}
-.lc-cinema .lc-sub{font:600 clamp(9px,1.3vw,12px)/1.4 Arial,sans-serif;letter-spacing:.23em;text-align:center;color:#e3efff;animation:lc-logo-fill calc(4 * var(--beat)) ease both}
+.lc-cinema{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;isolation:isolate;overflow:hidden;background:#05070c;color:#f5f5f5;cursor:pointer;animation:lc-cinema-exit 5.5s linear both}
+.lc-cinema .lc-glow{position:absolute;inset:-32%;z-index:-1;background:radial-gradient(ellipse 66% 40% at 45% 78%,#007bff,#123b87 32%,transparent 77%);filter:blur(28px);animation:lc-cinema-glow 5.5s ease both}
+.lc-cinema .lc-content{position:relative;width:min(94vw,1500px,158dvh);min-width:0}
+.lc-cinema .lc-scene{display:block;width:100%;height:auto;overflow:visible}
+.lc-cinema .lc-board{color:#82baff}
+.lc-cinema .lc-board .blue-drawing>*{stroke-dasharray:1;stroke-dashoffset:1;animation:lc-line .8s cubic-bezier(.3,.1,.35,1) both,lc-board-fade 5.5s ease both}
+.lc-cinema .lc-board .blue-one{animation-delay:.65s,0s}
+.lc-cinema .lc-board .blue-two{animation-delay:1.15s,0s}
+.lc-cinema .lc-board .blue-guide{animation-delay:.85s,0s}
+.lc-cinema .lc-board .blue-outer{animation-name:lc-line,lc-frame-fade}
+.lc-cinema .lc-board .blue-dims{animation:lc-dims 5.5s ease both}
+.lc-cinema .lc-transfer{animation:lc-transfer-fade 5.5s ease both}
+.lc-cinema .lc-transfer path{stroke-dasharray:1;stroke-dashoffset:1;animation:lc-line .7s ease-in-out var(--lead-delay) both}
+.lc-cinema .lc-wordmark{transform-origin:220px 125px;animation:lc-wordmark-expand 5.5s cubic-bezier(.25,.7,.25,1) both}
+.lc-cinema .lc-ink{stroke:#90caff;animation:lc-ink-out 5.5s ease both}
+.lc-cinema .lc-ink path{vector-effect:non-scaling-stroke;stroke-width:1.5;stroke-dasharray:1;stroke-dashoffset:1;animation:lc-line .95s cubic-bezier(.3,.1,.35,1) calc(1.95s + var(--delay,0s)) both}
+.lc-cinema .lc-fill{animation:lc-logo-fill 5.5s ease both}
+.lc-cinema .lc-shine{animation:lc-shine-opacity 5.5s linear both}
+.lc-cinema .lc-shine rect{animation:lc-shine-sweep .8s 4.12s ease-in-out both}
+.lc-cinema .lc-sub{position:absolute;top:66%;left:0;right:0;font:600 clamp(9px,1.3vw,12px)/1.4 Arial,sans-serif;letter-spacing:.23em;text-align:center;color:#e3efff;animation:lc-sub-in 5.5s ease both}
 @keyframes lc-line{to{stroke-dashoffset:0}}
-@keyframes lc-dims{from{opacity:0}to{opacity:1}}
-@keyframes lc-board-out{0%,44%{opacity:1;transform:scale(1)}59%,100%{opacity:0;transform:scale(1.045)}}
-@keyframes lc-guide{0%,37%{opacity:0}45%,55%{opacity:.65}75%,100%{opacity:0}}
-@keyframes lc-ink-out{0%,70%{opacity:1}81%,100%{opacity:0}}
-@keyframes lc-logo-fill{0%,66%{opacity:0}77%,100%{opacity:1}}
-@keyframes lc-shine-opacity{0%,75%{opacity:0}79%,88%{opacity:.75}92%,100%{opacity:0}}
+@keyframes lc-board-fade{0%,37%{opacity:1}50%{opacity:.4}66%,100%{opacity:0}}
+@keyframes lc-frame-fade{0%,52%{opacity:1}64%{opacity:.55}74%,100%{opacity:0}}
+@keyframes lc-dims{0%,23%{opacity:0}32%,43%{opacity:1}62%,100%{opacity:0}}
+@keyframes lc-transfer-fade{0%,36%{opacity:1}53%{opacity:.8}68%,100%{opacity:0}}
+@keyframes lc-wordmark-expand{0%,68%{transform:scale(1)}82%,100%{transform:scale(1.17)}}
+@keyframes lc-ink-out{0%,66%{opacity:1}80%,100%{opacity:0}}
+@keyframes lc-logo-fill{0%,65%{opacity:0}78%,100%{opacity:1}}
+@keyframes lc-sub-in{0%,74%{opacity:0;transform:translateY(4px)}83%,100%{opacity:1;transform:none}}
+@keyframes lc-shine-opacity{0%,75%{opacity:0}80%,87%{opacity:.75}91%,100%{opacity:0}}
 @keyframes lc-shine-sweep{from{transform:translateX(0)}to{transform:translateX(2802px)}}
-@keyframes lc-cinema-glow{0%{opacity:0;transform:translate(-10%,30%) rotate(-12deg)}28%,84%{opacity:1}100%{opacity:.15;transform:translate(12%,-10%) rotate(9deg)}}
-@keyframes lc-cinema-exit{0%,90%{opacity:1}100%{opacity:0}}
+@keyframes lc-cinema-glow{0%{opacity:0;transform:translate(-10%,30%) rotate(-12deg)}28%,88%{opacity:1}100%{opacity:.15;transform:translate(12%,-10%) rotate(9deg)}}
+@keyframes lc-cinema-exit{0%,91%{opacity:1}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.lc-cinema{display:none!important}}
 }
 @media print{.lc-cinema{display:none!important}}
