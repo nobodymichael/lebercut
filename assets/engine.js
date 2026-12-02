@@ -1,20 +1,27 @@
+/* Silnik obliczeń rozkroju. Jednostki: milimetry. Funkcje nie wymagają DOM; testy: engine.test.mjs. */
 export const materials={furniture:{label:'Płyta meblowa',w:2760,h:2030,nominal:[2800,2070],colors:['Biała','Sonoma','Wenge','Popiel','Craft złoty','Dąb Grandson']},osb:{label:'OSB',w:2500,h:1250,nominal:[2500,1250],colors:['']},hdf:{label:'HDF',w:2800,h:2070,nominal:[2800,2070],colors:['Surowa','Biała']}};
 // trim is the total strip removed at each edge, including the trim cut's kerf.
+// Wyznacza nominalny format, wymiary po bazowaniu oraz gwarantowane pole robocze po brzegowaniu.
 export function boardDimensions(g){const m=materials[g.m],w=g.stockW??m.nominal[0],h=g.stockH??m.nominal[1],trim=g.trim??(g.m==='furniture'?20:0);return {w:w-2*trim,h:h-2*trim,nominal:[w,h],afterInitial:[w-trim,h-trim],trim}}
 export const grainDefault=(m,c)=>m==='furniture'&&!['Biała','Popiel'].includes(c)?'long':'any';
 export const edgeCode=p=>{const horizontal=Number(!!p.edges[0])+Number(!!p.edges[2]),vertical=Number(!!p.edges[1])+Number(!!p.edges[3]);const [d,k]=p.l>=p.w?[horizontal,vertical]:[vertical,horizontal];return (d?d+'D':'')+(k?k+'K':'')||'—'};
 export const edgeLength=p=>p.l*(Number(!!p.edges[0])+Number(!!p.edges[2]))+p.w*(Number(!!p.edges[1])+Number(!!p.edges[3]));
 export const orientations=p=>{const a={w:p.l,h:p.w,rot:false},b={w:p.w,h:p.l,rot:true};if(p.grain==='length')return [a];if(p.grain==='any')return p.l===p.w?[a]:[a,b];if(p.grain==='long')return [p.l>=p.w?a:b];return [p.l>=p.w?b:a]};
 const eps=1e-7;
+// Dzieli wolny prostokąt pełnymi cięciami; uwzględnia szerokość rzazu i odrzuca zbyt wąskie resztki.
 function split(r,o,k,axis){const dx=r.w-o.w,dy=r.h-o.h; if(dx < -eps||dy < -eps)return null; // a remaining strip narrower than the kerf cannot be isolated with an in-board cut
  if((dx>eps&&dx<k-eps)||(dy>eps&&dy<k-eps))return null;
  const rw=Math.max(0,dx-k),rh=Math.max(0,dy-k), x=r.x,y=r.y; const rest=axis===0?[{x:x+o.w+k,y,w:rw,h:r.h},{x,y:y+o.h+k,w:o.w,h:rh}]:[{x,y:y+o.h+k,w:r.w,h:rh},{x:x+o.w+k,y,w:rw,h:o.h}];return rest.filter(q=>q.w>eps&&q.h>eps)}
+// Szuka dopuszczalnej pozycji formatki w wolnych prostokątach dla danego wariantu heurystyki.
 function candidate(b,p,k,mode){let best=null;for(let i=0;i<b.free.length;i++){const r=b.free[i];for(const o of orientations(p))for(const axis of [0,1]){const rest=split(r,o,k,axis);if(!rest)continue;const leftover=r.w*r.h-o.w*o.h, short=Math.min(r.w-o.w,r.h-o.h),long=Math.max(r.w-o.w,r.h-o.h),largest=Math.max(0,...rest.map(q=>q.w*q.h));const cuts=Number(r.w-o.w>eps)+Number(r.h-o.h>eps);const s=mode===5?[-largest,leftover,cuts]:mode===4?[(axis===0?r.h+o.w:r.w+o.h),leftover,-largest]:mode===3?[cuts,leftover,-largest]:mode===0?[leftover,short,-largest]:mode===1?[short,long,-largest]:[long,leftover,-largest];if(!best||compare(s,best.s)<0)best={i,r,o,rest,s,axis,cuts}}}return best}
+// Porównuje wyniki kandydatów według ich metryk.
 function compare(a,b){for(let i=0;i<a.length;i++){if(Math.abs(a[i]-b[i])>eps)return a[i]-b[i]}return 0}
+// Buduje plan pojedynczymi formatkami w wybranym porządku.
 function run(parts,board,k,mode){const boards=[],unplaced=[];for(const p of parts){let b,c;for(const q of boards){const v=candidate(q,p,k,mode);if(v&&(!c||compare(v.s,c.s)<0)){b=q;c=v}}if(!c){b={w:board.w,h:board.h,free:[{x:0,y:0,w:board.w,h:board.h}],parts:[],cuts:0,sequence:[]};c=candidate(b,p,k,mode);if(!c){unplaced.push(p);continue}boards.push(b)}const {r,o,axis}=c; const vertical={axis:"vertical",x:r.x+o.w,y:r.y,length:axis===0?r.h:o.h};const horizontal={axis:"horizontal",x:r.x,y:r.y+o.h,length:axis===0?o.w:r.w};const steps=axis===0?[vertical,horizontal]:[horizontal,vertical];for(const step of steps){if(step.axis==="vertical"?r.w-o.w>eps:r.h-o.h>eps)b.sequence.push(step)}b.cuts+=c.cuts;b.free.splice(c.i,1,...c.rest);b.parts.push({...c.o,x:c.r.x,y:c.r.y,p,axis:c.axis});}return {boards,unplaced}}
 
 /* Two-stage guillotine: cut full-width strips first, then crosscut each strip.
    The same implementation is transposed for vertical strips. */
+// Buduje alternatywny plan pasami, również z zamianą osi.
 function stripRun(parts,board,k,transpose=false,mode=0){
  const W=transpose?board.h:board.w,H=transpose?board.w:board.h,boards=[],unplaced=[];
  const fit=(remaining,need)=>remaining>=need-eps&&(remaining-need<=eps||remaining-need>=k-eps);
@@ -37,6 +44,7 @@ function stripRun(parts,board,k,transpose=false,mode=0){
 }
 
 // Group identical dimensions and grain into guillotine-cuttable blocks.
+// Próbuje grupować identyczne formatki w bloki.
 function blockParts(parts,board,k,variant){
  const groups=new Map();
  for(const p of parts){const key=JSON.stringify([p.l,p.w,p.grain]);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(p)}
@@ -64,6 +72,7 @@ function blockParts(parts,board,k,variant){
  }
  return result;
 }
+// Rozwija bloki na pojedyncze formatki, zachowując pozycje i rzaz.
 function expandBlocks(plan,k,verticalFirst){
  const unplaced=plan.unplaced.flatMap(p=>p.block?p.block.items:[p]);
  for(const b of plan.boards){
@@ -92,6 +101,7 @@ function expandBlocks(plan,k,verticalFirst){
 // "near" = left/top offcut; "far" = right/bottom. The machine profile
 // specifies which side stays on the saw. Reloads exclude the initial sheet,
 // finished parts, scrap and cuts that leave no second physical fragment.
+// Odtwarza drzewo pełnych przejazdów piły z planu.
 function cuttingTree(b,k){
  const root={x:0,y:0,w:b.w,h:b.h},open=[root],tol=1e-6,eq=(a,b)=>Math.abs(a-b)<=tol;
  for(const c of b.sequence){
@@ -109,6 +119,7 @@ function cuttingTree(b,k){
 // Initial datum edges are top/left only; right/bottom reserve is still attached.
 // Evaluate subtree ordering with attached edge reserve. Waste absorbs reserve;
 // a finished part touching the reserve needs a final trim.
+// Szacuje obsługę i ponowne załadunki przy odroczonych cięciach.
 function deferredHandling(root,leaves,b,k,profile,rearrange){
  const t=profile.deferredTrim,kept=axis=>profile[axis]==='near'?'near':'far';
  const eq=(r,o)=>['x','y','w','h'].every(key=>Math.abs(r[key]-o[key])<=1e-6);
@@ -154,6 +165,7 @@ function deferredHandling(root,leaves,b,k,profile,rearrange){
  return {reloads:result.reloads,reloadArea:result.reloadArea,trimCuts:result.trimCuts,estimatedLength:result.length,estimatedCuts:b.sequence.length+result.trimCuts};
 }
 
+// Oblicza metryki technologiczne dla drzewa cięć.
 function handlingTree(b,k,profile={},rearrange=false,materialize=false){
  const {root,leaves}=cuttingTree(b,k),kept=axis=>profile[axis]==='near'?'near':'far';
  let reloads=0,reloadArea=0;
@@ -200,9 +212,12 @@ function handlingTree(b,k,profile={},rearrange=false,materialize=false){
  if(parts.length!==b.parts.length||free.length!==b.free.length||sequence.length!==b.sequence.length)throw Error('Niezgodny wynik WORKSHOP');
  return {...b,parts,free,sequence,cuts:sequence.length,handling};
 }
+// Publiczny odczyt szacunków obsługi pojedynczego arkusza.
 export function estimateHandling(board,k=3.2,profile={}){return handlingTree(board,k,profile)}
+// Sumuje szacunki dla wszystkich arkuszy.
 function handlingTotal(boards,k,profile,rearrange=false){return boards.reduce((s,b)=>{const h=handlingTree(b,k,profile,rearrange);s.reloads+=h.reloads;s.reloadArea+=h.reloadArea;s.trimCuts+=h.trimCuts;s.estimatedCuts+=h.estimatedCuts;s.estimatedLength+=h.estimatedLength;return s},{reloads:0,reloadArea:0,trimCuts:0,estimatedCuts:0,estimatedLength:0})}
 
+// Główny punkt wejścia optymalizatora: porównuje dostępne heurystyki. Nie gwarantuje optimum globalnego.
 export function optimize(rows,board,k=3.2,criterion='cuts',technology='auto',profile={}){profile={...profile,deferredTrim:board.trim??profile.deferredTrim??0};if(!Number.isFinite(k)||k<0)throw Error('Nieprawidłowy rzaz');if(!Number.isFinite(board.w)||!Number.isFinite(board.h)||board.w<=0||board.h<=0)throw Error('Nieprawidłowy wymiar arkusza');const parts=[];for(const p of rows){if(!Number.isFinite(p.l)||!Number.isFinite(p.w)||p.l<=0||p.w<=0||!Number.isInteger(p.q)||p.q<1||p.q>500)continue;if(parts.length+p.q>1000)throw Error('Limit 1000 formatek na materiał');for(let i=0;i<p.q;i++)parts.push(p)}const sorts=[(a,b)=>b.l*b.w-a.l*a.w,(a,b)=>Math.max(b.l,b.w)-Math.max(a.l,a.w),(a,b)=>Math.min(b.l,b.w)-Math.min(a.l,a.w),(a,b)=>b.l-a.l,(a,b)=>b.w-a.w,(a,b)=>b.l+b.w-a.l-a.w];let best,score;const assess=t=>{if(criterion==='workshop'&&score&&compare([t.unplaced.length,t.boards.length],score.slice(0,2))>0)return;const free=t.boards.flatMap(b=>b.free),largest=free.reduce((s,r)=>s+r.w*r.h*r.w*r.h,0);const cuts=t.boards.reduce((s,b)=>s+b.cuts,0),length=t.boards.reduce((s,b)=>s+b.sequence.reduce((n,c)=>n+c.length,0),0),patterns=new Set(t.boards.map(b=>JSON.stringify(b.parts.map(p=>[p.x,p.y,p.w,p.h]).sort((a,b)=>a[0]-b[0]||a[1]-b[1])))).size;const handling=criterion==='workshop'?handlingTotal(t.boards,k,profile,true):null;const secondary=criterion==='workshop'?[handling.reloads,handling.reloadArea,handling.estimatedCuts,handling.estimatedLength,-largest]:criterion==='length'?[length,cuts,-largest]:criterion==='scrap'?[-largest,cuts,length]:criterion==='patterns'?[patterns,cuts,length,-largest]:criterion==='waste'?[t.boards.reduce((n,b)=>n+b.sequence.reduce((a,c)=>a+c.length*k,0),0),-largest,cuts]:[cuts,-largest,free.length,length];const v=[t.unplaced.length,t.boards.length,...secondary];if(!best||compare(v,score)<0){best=t;score=v}};
 for(const cmp of sorts){const sorted=[...parts].sort(cmp);if(technology==='auto'||technology==='guillotine')for(let mode=0;mode<6;mode++)assess(run(sorted,board,k,mode));if(technology!=='guillotine')for(const transpose of [false,true]){if(technology==='horizontal'&&transpose||technology==='vertical'&&!transpose)continue;for(let mode=0;mode<2;mode++)assess(stripRun(sorted,board,k,transpose,mode))}}/* Deterministic diversified search. The baseline stays in the candidate pool. */
 if(technology==='auto'||technology==='guillotine'){
@@ -224,4 +239,5 @@ if((technology==='auto'||technology==='guillotine')&&parts.length>1&&parts.lengt
  }
 }
 const boards=best.boards.map(b=>criterion==='workshop'?handlingTree(b,k,profile,true,true):{...b,handling:estimateHandling(b,k,profile)});const handling=boards.reduce((s,b)=>({reloads:s.reloads+b.handling.reloads,reloadArea:s.reloadArea+b.handling.reloadArea,trimCuts:s.trimCuts+b.handling.trimCuts,estimatedCuts:s.estimatedCuts+b.handling.estimatedCuts,estimatedLength:s.estimatedLength+b.handling.estimatedLength}),{reloads:0,reloadArea:0,trimCuts:0,estimatedCuts:0,estimatedLength:0});return {...best,boards,handling,total:parts.length,placed:parts.length-best.unplaced.length}}
+// Obliczenia dzielenia materiału na równe kawałki z uwzględnieniem rzazu.
 export function equalCuts(length,count,kerf){if(!Number.isFinite(length)||length<=0||!Number.isInteger(count)||count<1||!Number.isFinite(kerf)||kerf<0||length-(count-1)*kerf<=0)throw Error('Sprawdź wymiary');return {piece:(length-(count-1)*kerf)/count,cuts:count-1,loss:(count-1)*kerf}}
