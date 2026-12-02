@@ -26,6 +26,7 @@ body[data-app=lebercut] .lc-osb-rack .lc-edge-sample{display:block;width:85%;max
 body[data-app=lebercut] #settings .lc-osb-rack .thickness-buttons button[aria-pressed=true],
 body[data-app=lebercut] #material-picker .lc-thickness-scale button[aria-pressed=true]{background:#102039!important;color:#8abaff!important;border-color:#388dff!important}
 body[data-app=lebercut] .lc-osb-rack .lc-clear-thick{display:block;margin:7px 0 0 auto;padding:3px 0!important;min-height:28px!important;background:transparent!important;border:0!important;box-shadow:none!important;color:#aaa!important;font-size:11px!important;text-decoration:underline}
+body[data-app=lebercut] .lc-osb-rack .lc-clear-thick[hidden]{display:none!important}
 body[data-app=lebercut] #material-picker .lc-native-choice{display:none!important}
 body[data-app=lebercut] .lc-sample-rack button:focus-visible,body[data-app=lebercut] .lc-osb-rack button:focus-visible{outline:2px solid #79baff!important;outline-offset:3px}
 @media(min-width:1001px){body[data-app=lebercut] #settings .decor-picker .decor-buttons button i{height:88px!important}}
