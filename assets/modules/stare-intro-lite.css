@@ -1,0 +1,4 @@
+/* LEBERCUT — stare-intro-lite.
+ * Reguły przeniesione z HTML; kolejność kaskady i wydruk zachowane.
+ */
+.carbon-intro.lite-intro .carbon-intro-inner{animation:none!important}.carbon-intro.lite-intro .intro-word,.carbon-intro.lite-intro svg,.carbon-intro.lite-intro .intro-track,.carbon-intro.lite-intro .intro-track i{animation-duration:420ms!important;animation-delay:0ms!important;opacity:1}.carbon-intro.lite-intro.is-out{transition-duration:180ms!important;animation-duration:180ms!important}@media screen and (max-width:767px),screen and (max-width:1000px) and (pointer:coarse){.nh-name{white-space:nowrap}}

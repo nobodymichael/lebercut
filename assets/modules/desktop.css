@@ -1,0 +1,4 @@
+/* LEBERCUT — desktop.
+ * Reguły przeniesione z HTML; kolejność kaskady i wydruk zachowane.
+ */
+@media screen and (min-width:1001px) and (pointer:fine){html:not(.mobile-equal-only) body main{max-width:1600px;width:calc(100% - 48px)}html:not(.mobile-equal-only) body #layout .workgrid{display:grid;grid-template-columns:minmax(260px,.75fr) minmax(0,1.8fr);align-items:start;gap:14px;padding-bottom:75px}html:not(.mobile-equal-only) body #layout .workgrid>aside,html:not(.mobile-equal-only) body #layout .workgrid>.entry{display:block;width:100%;min-width:0;box-sizing:border-box;animation:none}html:not(.mobile-equal-only) #layout .flow-steps,html:not(.mobile-equal-only) #layout #flow-back{display:none!important}html:not(.mobile-equal-only) #layout .table-scroll{max-height:52vh;overflow:auto}html:not(.mobile-equal-only) #layout #reveal{min-height:48px}html:not(.mobile-equal-only) #results .board-svg{max-height:66vh}}
