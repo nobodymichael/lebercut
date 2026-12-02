@@ -1,4 +1,0 @@
-/* LEBERCUT — wymuszenie-pro.
- * Reguły przeniesione z HTML; kolejność kaskady i wydruk zachowane.
- */
-@media screen{html.force-pro body #layout:not([hidden]){display:block!important}html.force-pro body .modebar{display:flex!important}html.force-pro body .top{display:flex!important}html.force-pro .workgrid{min-width:0}html.force-pro .table-scroll{overflow:auto}html.force-pro .pro-stage canvas{max-height:55vh}}

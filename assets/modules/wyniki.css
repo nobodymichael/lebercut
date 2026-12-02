@@ -1,3 +1,7 @@
+/* LEBERCUT — podgląd rozkroju
+ * Zachowana kolejność kaskady; nie zmieniono reguł wydruku. */
+
+/* ===== Wyniki rozkroju ===== */
 /* LEBERCUT — wyniki.
  * Reguły przeniesione z HTML; kolejność kaskady i wydruk zachowane.
  */
@@ -26,3 +30,9 @@
 @media print{html,body,body.dark{margin:0!important;padding:0!important;min-height:0!important;height:auto!important;background:white!important;overflow:visible!important}body>:not(#print-area){display:none!important}#print-area{display:block!important;position:static!important;margin:0!important;padding:0!important;height:auto!important;min-height:0!important}#print-area>.paper{box-sizing:border-box;min-height:0!important;height:auto!important;margin:0!important;break-after:auto!important;page-break-after:auto!important}#print-area>.paper+.paper{break-before:page;page-break-before:always}#print-area .board-svg{max-height:130mm!important}#print-area .printtable td,#print-area .printtable th{padding:1mm!important}}
 @media screen{.flow-steps{display:flex;gap:8px;margin:12px 0}.flow-steps button{flex:1}.flow-steps button[aria-current="step"]{border-color:#5488ed;color:#86afff}#layout[data-flow="material"] .entry,#layout[data-flow="parts"] .workgrid>aside{display:none}#layout[data-flow="material"] .workgrid>aside,#layout[data-flow="parts"] .entry{animation:flowin .25s ease both} @keyframes flowin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}#flow-menu{position:relative}#flow-menu summary{cursor:pointer;padding:10px;list-style:none}.flow-menu-items{position:absolute;right:0;top:100%;z-index:60;display:grid;gap:6px;min-width:190px;background:#202020;padding:12px;border:1px solid #444;border-radius:14px}#flow-menu:not([open]) .flow-menu-items{display:none}#layout .entry{min-width:0}#layout .table-scroll{overflow:auto}#layout #reset-floating{background:#a51e29;color:white}#layout .workgrid{padding-bottom:70px}}
 @media screen{#flow-back{position:fixed;left:24px;bottom:88px;z-index:40;min-height:48px;width:120px;border-radius:16px;background:#242424;color:#fff;border:1px solid #555;font-weight:700}#flow-back:disabled{opacity:.35}#reset-floating{width:120px;box-sizing:border-box} @media(max-width:600px){#flow-back{left:12px;bottom:calc(76px + env(safe-area-inset-bottom))}}} @media print{#flow-back{display:none!important}}
+
+/* ===== Sterowanie podglądem ===== */
+/* LEBERCUT — podglad.
+ * Reguły przeniesione z HTML; kolejność kaskady i wydruk zachowane.
+ */
+@media screen{#results .preview-footer #fullscreen{order:-1;flex-shrink:0;min-height:44px;background:#242424;color:#fff;border:1px solid #555;border-radius:16px;padding:10px 18px}#results .preview-footer{flex-wrap:wrap;gap:10px}#results .preview-footer #fullscreen:focus-visible{outline:2px solid #5488ed}}
