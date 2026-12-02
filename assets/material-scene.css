@@ -1,0 +1,29 @@
+/* LEBERCUT — animated material loading station; screen only. */
+@media screen{
+body[data-app=lebercut] .lc-material-scene{--scene-bg:#0d141e;position:relative;display:grid;gap:0;min-width:0;margin:12px 0 15px;border:1px solid #293d56;border-radius:20px;overflow:hidden;background:var(--scene-bg);color:#f5f8ff;text-align:left;isolation:isolate}
+body[data-app=lebercut] .lc-material-scene .lc-scene-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 13px 0}
+body[data-app=lebercut] .lc-material-scene .lc-scene-top b{font-size:11px;letter-spacing:.13em;color:#9bcaff}
+body[data-app=lebercut] .lc-material-scene .lc-scene-top span{font-size:10px;letter-spacing:.08em;color:#a6bad1;text-align:right}
+body[data-app=lebercut] .lc-material-scene svg{width:100%;height:auto;display:block;overflow:hidden;max-height:250px}
+body[data-app=lebercut] .lc-material-scene .lc-scene-info{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#111b29;border-top:1px solid #263950;padding:11px 13px}
+body[data-app=lebercut] .lc-material-scene .lc-scene-info b{display:block;color:#fff;font-size:17px;line-height:1.2;letter-spacing:-.03em}
+body[data-app=lebercut] .lc-material-scene .lc-scene-info small{color:#a6bad1;font-size:11px}
+body[data-app=lebercut] .lc-material-scene .lc-scene-size{white-space:nowrap;font-size:11px;color:#93caff;text-align:right;font-variant-numeric:tabular-nums}
+body[data-app=lebercut] .lc-material-scene .lc-board-in{animation:lc-load-board .62s cubic-bezier(.16,.84,.24,1) both}
+@keyframes lc-load-board{from{transform:translateX(-270px);opacity:.2}to{transform:translateX(0);opacity:1}}
+body[data-app=lebercut] #settings .decor-picker .decor-buttons,body[data-app=lebercut] .lc-picker-options .lc-decor-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px!important}
+body[data-app=lebercut] #settings .decor-picker .decor-buttons button,body[data-app=lebercut] .lc-decor-grid button{display:flex!important;flex-direction:column;justify-content:center;align-items:stretch;gap:5px!important;min-width:0;min-height:70px!important;padding:6px!important;background:#171b22!important;color:#e8edf5!important;border:1px solid #323a45!important;border-radius:12px!important;font-size:11px!important;line-height:1.25;text-align:left;white-space:normal!important}
+body[data-app=lebercut] #settings .decor-picker .decor-buttons button i,body[data-app=lebercut] .lc-decor-grid button i{width:100%!important;height:30px!important;min-height:30px;border-radius:6px!important;display:block!important;background:var(--lc-swatch)!important;border:1px solid #ffffff22!important;box-shadow:0 2px 3px #0005}
+body[data-app=lebercut] #settings .decor-picker .decor-buttons button[aria-pressed=true],body[data-app=lebercut] .lc-decor-grid button[aria-pressed=true],body[data-app=lebercut] .lc-thickness-grid button[aria-pressed=true],body[data-app=lebercut] #settings .thickness-buttons button[aria-pressed=true]{border-color:#469bff!important;background:#142b49!important;color:#fff!important;box-shadow:inset 0 0 0 1px #469bff!important}
+body[data-app=lebercut] #settings .thickness-buttons,body[data-app=lebercut] .lc-thickness-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px!important;margin-top:8px}
+body[data-app=lebercut] #settings .thickness-buttons button,body[data-app=lebercut] .lc-thickness-grid button{display:grid!important;grid-template-rows:24px auto;align-items:center;justify-items:center;gap:5px!important;padding:7px 4px!important;min-height:56px!important;min-width:0;border:1px solid #323a45!important;border-radius:12px!important;background:#171b22!important;color:#e8edf5!important;font-size:12px!important}
+body[data-app=lebercut] .lc-edge-sample{display:block;width:75%;height:var(--edge);min-height:4px;max-height:22px;border-radius:2px;background:repeating-linear-gradient(15deg,#9f713e 0 2px,#d2ac70 2px 5px,#be9457 5px 8px);border:1px solid #dfb779;box-shadow:2px 3px 0 #654827}
+body[data-app=lebercut] .lc-picker-options{display:grid;gap:8px;margin:10px 0 14px}
+body[data-app=lebercut] .lc-picker-options [hidden]{display:none!important}
+body[data-app=lebercut] #material-picker .lc-native-choice{display:none!important}
+body[data-app=lebercut] .lc-picker-options>small{font-size:12px}
+body[data-app=lebercut] #material-picker .lc-material-scene svg{max-height:190px}
+body[data-app=lebercut] :is(.lc-decor-grid,.lc-thickness-grid,.decor-buttons,.thickness-buttons) button:focus-visible{outline:2px solid #79baff!important;outline-offset:3px}
+@media(min-width:1100px){body[data-app=lebercut] #settings .lc-material-scene svg{max-height:215px}}
+@media(prefers-reduced-motion:reduce){body[data-app=lebercut] .lc-material-scene .lc-board-in{animation:none!important}}
+}
