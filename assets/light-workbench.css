@@ -192,3 +192,11 @@
  html.mobile-equal-only body[data-app=lebercut] .paper-header.nobody-header{background:#fff!important;border-bottom:1px solid #d5dfeb!important}
  html.mobile-equal-only body[data-app=lebercut] .paper-header.nobody-header .nh-right a{background:#edf4fe!important;border:1px solid #c5d5e8!important;color:#195bad!important}
 }
+
+/* Vivid technical blue, screen only; preserve the light CAD workspace and print. */
+@media screen{
+ body[data-app=lebercut]{--blue:#0066DF;--accent:#0066DF;--tool-accent:#0066DF}
+ body[data-app=lebercut] :is(button.primary,#layout #reveal,#print):not(:disabled){background:#0066DF!important;color:#fff!important;border-color:#0066DF!important}
+ body[data-app=lebercut] :is(.selected,.active,[aria-pressed=true]):not(.primary){border-color:#168AFF!important;color:#0058BF!important}
+ body[data-app=lebercut] :is(#settings .material-buttons button.selected,#settings .decor-buttons button.selected,#settings .thickness-buttons button[aria-pressed=true],#tabs .tab.selected,.modebar button.active){background:#DCEEFF!important;color:#0058BF!important;border:1px solid #168AFF!important;box-shadow:inset 0 0 0 1px #168AFF30!important}
+}
