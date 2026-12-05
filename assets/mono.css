@@ -1,0 +1,34 @@
+/* LEBERCUT / MONO — jasny, techniczny wyjątek. Wyłącznie ekran. */
+@media screen {
+  body[data-app=lebercut] {--lc-mono-paper:#f4f6f8;--lc-mono-panel:#fff;--lc-mono-accent:#2768c7}
+  body[data-app=lebercut] :is(.paper-header.nobody-header,.top,.modebar) {box-shadow:none}
+  body[data-app=lebercut] .paper-header .paper-wordmark {letter-spacing:-.08em}
+  body[data-app=lebercut] :is(.top,.modebar) {border-color:#d8dfe7}
+  body[data-app=lebercut] .top .lc-wordmark {letter-spacing:-.045em}
+  body[data-app=lebercut] dialog[data-nb-modal] {padding-top:56px;box-shadow:none}
+  body[data-app=lebercut] dialog::backdrop {background:#0009}
+  body[data-app=lebercut] .nb-modal-dismiss {
+    display:grid;place-items:center;position:absolute;top:8px;right:8px;z-index:5;
+    width:42px;height:42px;min-height:42px;padding:0;border-radius:50%;
+    cursor:pointer;touch-action:none;font-size:25px;line-height:1;
+  }
+  .nb-modal-dismiss::before {content:"×"}
+  body[data-app=lebercut] dialog[data-nb-modal] :is(#archive-close,#stock-close) {display:none!important}
+  @media(pointer:coarse) {
+    body[data-app=lebercut] dialog[data-nb-modal] {
+      position:fixed;inset:auto 0 0;margin:0!important;
+      width:100%;max-width:100%;max-height:92dvh;
+      border-radius:24px 24px 0 0;padding-top:42px;
+      padding-bottom:max(18px,env(safe-area-inset-bottom));box-sizing:border-box;
+    }
+    body[data-app=lebercut] .nb-modal-dismiss {
+      left:50%;right:auto;top:0;transform:translateX(-50%);
+      width:84px;height:34px;min-height:34px;background:transparent!important;
+      border:0!important;color:transparent!important;
+    }
+    .nb-modal-dismiss::before {content:"";width:38px;height:5px;border-radius:5px;background:#95a0ad}
+    body[data-app=lebercut] dialog[open] {overscroll-behavior-y:contain}
+    body[data-app=lebercut] dialog[data-nb-dragging] {animation:none!important;transition:none!important}
+  }
+}
+@media print {.nb-modal-dismiss{display:none!important}}
