@@ -37,11 +37,3 @@
 }
 @media print{.lc-cinema{display:none!important}}
 
-/* NØBODY MOTION: zachowaj pełny, zatwierdzony rozkrój przy pierwszym wejściu. */
-@media screen and (prefers-reduced-motion:no-preference){
- .lc-cinema.lc-short{animation-duration:.65s}
- .lc-cinema.lc-short .lc-glow{animation-duration:.65s}
- .lc-cinema.lc-short :is(.lc-board,.lc-transfer,.lc-ink,.lc-shine){display:none}
- .lc-cinema.lc-short .lc-wordmark{animation:none;transform:none}
- .lc-cinema.lc-short :is(.lc-fill,.lc-sub){animation:none;opacity:1;transform:none}
-}
