@@ -1,0 +1,40 @@
+/* LEBERCUT: wspólny system NØBODY, jasna ergonomia techniczna. Wyłącznie ekran. */
+@media screen{
+ body[data-app=lebercut]{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+ body[data-app=lebercut]>header.lc-unified-header{z-index:20;flex-wrap:nowrap!important}
+ body[data-app=lebercut]>header.lc-unified-header #saved{margin-left:auto;color:#586579!important;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body[data-app=lebercut]>header.lc-unified-header #flow-menu summary{list-style:none;padding:10px!important}
+ body[data-app=lebercut]>header.lc-unified-header #flow-menu summary::-webkit-details-marker{display:none}
+ body[data-app=lebercut]>header.lc-unified-header .flow-menu-items{background:#fff;border:1px solid #d8dfe7;border-radius:16px;box-shadow:0 12px 30px #17233118;max-width:calc(100vw - 32px);padding:10px}
+ body[data-app=lebercut]>header.lc-unified-header .flow-menu-items :is(button,.button){border-radius:12px;text-align:left;color:#172331!important;background:#f4f6f8!important}
+ body[data-app=lebercut] .lc-workspace-bar{
+  box-sizing:border-box;display:flex;align-items:center;gap:8px;
+  width:min(1440px,calc(100% - 48px));margin:0 auto 8px;padding:8px 10px!important;
+  background:#fff!important;border:1px solid #d8dfe7!important;border-radius:16px!important;flex-wrap:wrap;
+ }
+ body[data-app=lebercut] .lc-workspace-brand{display:flex;align-items:center;gap:8px;margin-right:8px;flex:none;padding:5px 8px;color:#172331}
+ body[data-app=lebercut] .lc-workspace-brand .lc-wordmark{display:inline;font-size:22px;font-weight:850;font-style:italic;letter-spacing:-.06em;line-height:1;white-space:nowrap}
+ body[data-app=lebercut] .lc-workspace-brand .lc-wordmark span{color:#2768c7}
+ body[data-app=lebercut] .lc-lite-label{display:none;color:#586579;font-size:12px;font-weight:650;letter-spacing:.04em}
+ body[data-app=lebercut] .lc-workspace-bar button{border-radius:12px!important;box-shadow:none!important;padding:8px 12px;min-height:36px;font-weight:650}
+ body[data-app=lebercut] .lc-workspace-bar button.active{background:#dceeff!important;color:#0058bf!important;border-color:#bad6fa!important}
+ body[data-app=lebercut] main .workgrid>.panel{border-radius:18px!important;box-shadow:none!important}
+ body[data-app=lebercut] main #order-label-tool>.panel{border-radius:18px!important}
+ body[data-app=lebercut] main .sectionhead h1{letter-spacing:-.045em;font-weight:650}
+ body[data-app=lebercut] main :is(#add-row,#reveal,#reset-floating,#flow-back){border-radius:12px!important}
+ body[data-app=lebercut] main #layout .entry-table input{font-variant-numeric:tabular-nums}
+ body[data-app=lebercut] :is(button,a,summary):focus-visible{outline:2px solid #2768c7;outline-offset:2px}
+ html.mobile-equal-only body[data-app=lebercut]>header.lc-unified-header :is(#saved,#flow-menu,#flow-archive){display:none!important}
+ html.mobile-equal-only body[data-app=lebercut] .lc-workspace-bar{display:flex!important;max-width:488px;background:transparent!important;border:0!important;padding:8px 0!important;margin:0 auto;justify-content:flex-start}
+ html.mobile-equal-only body[data-app=lebercut] .lc-workspace-brand{padding:0}
+ html.mobile-equal-only body[data-app=lebercut] .lc-lite-label{display:inline}
+ html.mobile-equal-only body[data-app=lebercut] .lc-workspace-bar button{display:none!important}
+ html.mobile-equal-only body[data-app=lebercut] #equal .panel{border-radius:22px!important}
+ @media(max-width:650px){
+ body[data-app=lebercut] .lc-workspace-bar{width:calc(100% - 32px)}
+ body[data-app=lebercut]>header.lc-unified-header #saved{display:none}
+ body[data-app=lebercut] .lc-workspace-bar .lc-workspace-brand{width:100%;margin:0}
+ body[data-app=lebercut] .lc-workspace-bar button{flex:1;min-width:0;font-size:12px;padding:7px 5px}
+ }
+}
+@media print{.lc-unified-header,.lc-workspace-bar{display:none!important}}

@@ -3,7 +3,7 @@
 <!-- LEBERCUT: interfejs. Obliczenia: assets/engine.js; obsługa: assets/app.js; style widoków: assets/modules/. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#f4f6f8">
 <title>LEBERCUT — Rozkrój płyt</title>
 <link rel="icon" href="https://nobodymichael.github.io/assets/ios-lebercut.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css?v=carbon03">
@@ -30,16 +30,14 @@
 <link rel="stylesheet" href="assets/workflow-ux.css?v=1">
 <link rel="stylesheet" href="assets/mono.css?v=1">
 <script defer src="assets/dialogs.js?v=1"></script>
-<link rel="stylesheet" href="https://nobodymichael.github.io/assets/shared/motion.css?v=1">
-<script defer src="https://nobodymichael.github.io/assets/shared/motion.js?v=1"></script>
+<link rel="stylesheet" href="https://nobodymichael.github.io/assets/shared/motion.css?v=2">
+<script defer src="https://nobodymichael.github.io/assets/shared/motion.js?v=3"></script>
+<link rel="stylesheet" href="https://nobodymichael.github.io/assets/shared/unified-header.css?v=2">
+<link rel="stylesheet" href="assets/nobody-light-ui.css?v=1">
 </head>
-<body data-intro="leber" data-app="lebercut"><div class="paper-system">
-<header class="paper-header nobody-header"><div class="nh-left"><a class="paper-wordmark" href="https://nobodymichael.github.io/" aria-label="NOBODY — strona główna">N.</a><span class="nh-name">LEBERCUT</span></div><div class="nh-right"><a href="https://nobodymichael.github.io/">Narzędzia ↗</a></div></header></div>
-<header class="top">
-<a class="lc-home" href="https://nobodymichael.github.io/" aria-label="NOBODY — narzędzia">N.</a><a href="./" class="brand"><img class="bench-emblem" src="assets/logo-dark.png" alt="LEBERCUT"><span class="lc-wordmark">LEBER<span>CUT</span></span></a>
-<input id="project" type="hidden"><span id="saved"></span>
-<div class="actions"><a class="button lc-tools" href="https://nobodymichael.github.io/">Narzędzia ↗</a><button id="flow-archive">Zlecenia</button><details id="flow-menu"><summary>•••</summary><div class="flow-menu-items"><button id="new">Nowy projekt</button><button id="archive-open">Zlecenia</button><button id="stock-open">Odpady</button><button id="archive-save">Zapisz zlecenie</button><button id="export">Eksport</button><label class="button">Import<input id="import" type="file" accept=".json,application/json" hidden></label></div></details></div></header>
-<nav class="modebar"><button id="nav-layout" class="nav active">Rozkrój płyt</button><button id="nav-equal" class="nav">Równe kawałki</button><button id="nav-order-label" class="nav">Etykieta zamówienia</button></nav>
+<body data-intro="leber" data-app="lebercut" data-nb-theme="light">
+<header class="nb-unified-header lc-unified-header"><a class="nb-unified-brand" href="https://nobodymichael.github.io/" aria-label="NØBODY — strona główna"><img src="https://nobodymichael.github.io/assets/brand/wordmark-no-r-white.svg" alt="NØBODY"></a><input id="project" type="hidden"><span id="saved" aria-live="polite"></span><nav class="nb-unified-actions" aria-label="Nawigacja narzędzia"><a class="nb-unified-action" href="https://nobodymichael.github.io/" aria-label="Wróć do narzędzi" title="Wróć do narzędzi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6M8 12h12"/></svg></a><button type="button" class="nb-unified-action lc-pro-action" id="flow-archive" aria-label="Zlecenia" title="Zlecenia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3z"/></svg></button><details id="flow-menu"><summary class="nb-unified-action" aria-label="Więcej działań" title="Więcej działań"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary><div class="flow-menu-items"><button id="new">Nowy projekt</button><button id="archive-open">Zlecenia</button><button id="stock-open">Odpady</button><button id="archive-save">Zapisz zlecenie</button><button id="export">Eksport</button><label class="button">Import<input id="import" type="file" accept=".json,application/json" hidden></label></div></details></nav></header>
+<nav class="modebar lc-workspace-bar" aria-label="Tryb LEBERCUT"><div class="lc-workspace-brand"><span class="lc-wordmark">LEBER<span>CUT</span></span><span class="lc-lite-label">LITE</span></div><button id="nav-layout" class="nav active">Rozkrój płyt</button><button id="nav-equal" class="nav">Równe kawałki</button><button id="nav-order-label" class="nav">Etykieta zamówienia</button></nav>
 <main>
 <section id="layout" data-flow="material"><div class="flow-steps"><button data-flow-step="material">01 Materiał</button><button data-flow-step="parts">02 Formatki</button><button data-flow-step="preview">03 Rozkrój</button></div><div id="tabs" class="tabs"></div><div class="workgrid"><aside class="panel"><div id="settings"></div></aside>
 <section class="panel entry">
